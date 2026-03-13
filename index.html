@@ -2,1636 +2,895 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Second Brain</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --ink: #1a1a2e;
-    --paper: #f5f0e8;
-    --cream: #ede8dc;
-    --accent: #c4622d;
-    --accent-light: #e8845a;
-    --muted: #8a8070;
-    --line: #d4cec4;
-    --green: #4a7c59;
-    --blue: #3d6b8e;
-    --purple: #6b4c8e;
-    --gold: #b8860b;
-    --card-bg: #faf7f2;
-    --shadow: 0 2px 12px rgba(26,26,46,0.08);
-    --shadow-lg: 0 8px 32px rgba(26,26,46,0.14);
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--paper);
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* HEADER */
-  header {
-    background: var(--ink);
-    padding: 0 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 58px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 16px rgba(0,0,0,0.3);
-  }
-
-  .logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.35rem;
-    color: var(--paper);
-    letter-spacing: 0.02em;
-  }
-
-  .logo span { color: var(--accent-light); font-style: italic; }
-
-  nav { display: flex; gap: 0.25rem; }
-
-  nav button {
-    background: none;
-    border: none;
-    color: #a09880;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 0.4rem 0.9rem;
-    cursor: pointer;
-    border-radius: 4px;
-    transition: all 0.2s;
-  }
-
-  nav button:hover { color: var(--paper); background: rgba(255,255,255,0.08); }
-  nav button.active { color: var(--accent-light); background: rgba(196,98,45,0.15); }
-
-  /* LAYOUT */
-  .app { display: flex; flex: 1; height: calc(100vh - 58px); overflow: hidden; }
-
-  /* SIDEBAR */
-  .sidebar {
-    width: 260px;
-    background: var(--ink);
-    color: var(--paper);
-    display: flex;
-    flex-direction: column;
-    border-right: 1px solid rgba(255,255,255,0.06);
-    flex-shrink: 0;
-    overflow-y: auto;
-  }
-
-  .sidebar-section { padding: 1.2rem 1.2rem 0.8rem; }
-  .sidebar-section + .sidebar-section { border-top: 1px solid rgba(255,255,255,0.06); }
-
-  .sidebar-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #60584a;
-    margin-bottom: 0.6rem;
-  }
-
-  .sidebar-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0.6rem;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    color: #a09880;
-    transition: all 0.15s;
-    margin-bottom: 0.1rem;
-  }
-
-  .sidebar-item:hover { background: rgba(255,255,255,0.06); color: var(--paper); }
-  .sidebar-item.active { background: rgba(196,98,45,0.2); color: var(--accent-light); }
-
-  .sidebar-item .dot {
-    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-  }
-
-  .sidebar-count {
-    margin-left: auto;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    color: #50483a;
-  }
-
-  .add-btn {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    width: 100%;
-    background: rgba(196,98,45,0.15);
-    border: 1px dashed rgba(196,98,45,0.4);
-    color: var(--accent-light);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.8rem;
-    padding: 0.45rem 0.8rem;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: all 0.2s;
-    margin-top: 0.4rem;
-  }
-
-  .add-btn:hover { background: rgba(196,98,45,0.25); }
-
-  /* MAIN AREA */
-  main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
-
-  /* VIEWS */
-  .view { display: none; flex: 1; flex-direction: column; }
-  .view.active { display: flex; }
-
-  /* ---- NOTES VIEW ---- */
-  .notes-header {
-    padding: 1.5rem 2rem 1rem;
-    border-bottom: 1px solid var(--line);
-    background: var(--card-bg);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-shrink: 0;
-  }
-
-  .view-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.4rem;
-    font-weight: 600;
-  }
-
-  .view-subtitle {
-    font-size: 0.8rem;
-    color: var(--muted);
-    margin-top: 0.15rem;
-  }
-
-  .primary-btn {
-    background: var(--accent);
-    color: white;
-    border: none;
-    padding: 0.55rem 1.2rem;
-    border-radius: 6px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.85rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .primary-btn:hover { background: var(--accent-light); transform: translateY(-1px); box-shadow: var(--shadow); }
-
-  .notes-body { flex: 1; overflow-y: auto; padding: 1.5rem 2rem; }
-
-  .notes-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1rem;
-  }
-
-  .note-card {
-    background: var(--card-bg);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 1.1rem 1.2rem;
-    cursor: pointer;
-    transition: all 0.2s;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .note-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-  }
-
-  .note-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--accent-light); }
-
-  .note-card-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 1rem;
-    font-weight: 600;
-    margin-bottom: 0.4rem;
-    line-height: 1.3;
-  }
-
-  .note-card-preview {
-    font-size: 0.82rem;
-    color: var(--muted);
-    line-height: 1.5;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin-bottom: 0.8rem;
-  }
-
-  .note-card-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-    align-items: center;
-  }
-
-  .tag {
-    font-size: 0.7rem;
-    padding: 0.18rem 0.55rem;
-    border-radius: 20px;
-    font-family: 'DM Mono', monospace;
-    letter-spacing: 0.02em;
-  }
-
-  .tag-topic { background: #e8f0ea; color: var(--green); }
-  .tag-person { background: #e8eef5; color: var(--blue); }
-
-  .note-date {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.68rem;
-    color: var(--muted);
-    margin-left: auto;
-  }
-
-  /* QUICK CAPTURE */
-  .quick-capture {
-    background: var(--ink);
-    padding: 1rem 2rem;
-    display: flex;
-    gap: 0.8rem;
-    align-items: center;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    flex-shrink: 0;
-  }
-
-  .quick-input {
-    flex: 1;
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 8px;
-    padding: 0.7rem 1rem;
-    color: var(--paper);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.9rem;
-    outline: none;
-    transition: border 0.2s;
-  }
-
-  .quick-input::placeholder { color: #60584a; }
-  .quick-input:focus { border-color: var(--accent-light); }
-
-  .quick-btn {
-    background: var(--accent);
-    border: none;
-    color: white;
-    padding: 0.7rem 1.2rem;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 500;
-    transition: all 0.2s;
-  }
-
-  .quick-btn:hover { background: var(--accent-light); }
-
-  /* ---- PEOPLE VIEW ---- */
-  .people-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 1rem;
-    padding: 1.5rem 2rem;
-  }
-
-  .person-card {
-    background: var(--card-bg);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 1.2rem;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .person-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-
-  .person-avatar {
-    width: 48px; height: 48px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Playfair Display', serif;
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: white;
-    margin-bottom: 0.8rem;
-  }
-
-  .person-name {
-    font-family: 'Playfair Display', serif;
-    font-size: 1rem;
-    font-weight: 600;
-    margin-bottom: 0.2rem;
-  }
-
-  .person-org {
-    font-size: 0.78rem;
-    color: var(--muted);
-    margin-bottom: 0.7rem;
-  }
-
-  .person-stats {
-    display: flex;
-    gap: 1rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--muted);
-  }
-
-  .person-stat span { color: var(--ink); font-weight: 500; }
-
-  /* ---- MIND MAP VIEW ---- */
-  #mindmap-canvas {
-    flex: 1;
-    width: 100%;
-    cursor: grab;
-    background: var(--paper);
-  }
-
-  #mindmap-canvas:active { cursor: grabbing; }
-
-  .mindmap-controls {
-    position: absolute;
-    bottom: 1.5rem;
-    right: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    z-index: 10;
-  }
-
-  .map-ctrl-btn {
-    width: 36px; height: 36px;
-    background: var(--ink);
-    color: var(--paper);
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 1rem;
-    display: flex; align-items: center; justify-content: center;
-    transition: background 0.2s;
-  }
-
-  .map-ctrl-btn:hover { background: var(--accent); }
-
-  /* ---- MODAL ---- */
-  .modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(26,26,46,0.6);
-    backdrop-filter: blur(4px);
-    z-index: 200;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .modal-overlay.open { display: flex; }
-
-  .modal {
-    background: var(--card-bg);
-    border-radius: 12px;
-    width: 600px;
-    max-width: 95vw;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: var(--shadow-lg);
-    animation: slideUp 0.25s ease;
-  }
-
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .modal-header {
-    padding: 1.4rem 1.6rem 1rem;
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .modal-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.2rem;
-    font-weight: 600;
-  }
-
-  .modal-close {
-    background: none;
-    border: none;
-    font-size: 1.3rem;
-    color: var(--muted);
-    cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
-    transition: color 0.2s;
-  }
-
-  .modal-close:hover { color: var(--ink); }
-
-  .modal-body { padding: 1.4rem 1.6rem; }
-
-  .form-group { margin-bottom: 1.1rem; }
-
-  .form-label {
-    display: block;
-    font-size: 0.78rem;
-    font-family: 'DM Mono', monospace;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 0.4rem;
-  }
-
-  .form-input, .form-textarea, .form-select {
-    width: 100%;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    padding: 0.65rem 0.9rem;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.9rem;
-    color: var(--ink);
-    outline: none;
-    transition: border 0.2s;
-  }
-
-  .form-input:focus, .form-textarea:focus, .form-select:focus {
-    border-color: var(--accent);
-  }
-
-  .form-textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
-
-  .tag-picker {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    padding: 0.6rem;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    min-height: 44px;
-    cursor: text;
-  }
-
-  .tag-pill {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: 20px;
-    font-size: 0.78rem;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-
-  .tag-pill.selected-topic { background: #d4e8d8; color: var(--green); }
-  .tag-pill.selected-person { background: #d4e0eb; color: var(--blue); }
-  .tag-pill.unselected { background: var(--cream); color: var(--muted); }
-  .tag-pill.unselected:hover { background: var(--line); }
-
-  .modal-footer {
-    padding: 1rem 1.6rem;
-    border-top: 1px solid var(--line);
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.7rem;
-  }
-
-  .ghost-btn {
-    background: none;
-    border: 1px solid var(--line);
-    color: var(--muted);
-    padding: 0.55rem 1.1rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.85rem;
-    transition: all 0.2s;
-  }
-
-  .ghost-btn:hover { border-color: var(--ink); color: var(--ink); }
-
-  .danger-btn {
-    background: none;
-    border: 1px solid #e05252;
-    color: #e05252;
-    padding: 0.55rem 1.1rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.85rem;
-    transition: all 0.2s;
-    margin-right: auto;
-  }
-
-  .danger-btn:hover { background: #fdf0f0; }
-
-  /* NOTE DETAIL */
-  .note-detail-body { padding: 1.6rem; }
-
-  .note-detail-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.5rem;
-    font-weight: 600;
-    margin-bottom: 0.8rem;
-    line-height: 1.3;
-  }
-
-  .note-detail-content {
-    font-size: 0.92rem;
-    line-height: 1.7;
-    color: #2a2a3e;
-    white-space: pre-wrap;
-    margin-bottom: 1.2rem;
-  }
-
-  .note-detail-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
-
-  .note-detail-date {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    color: var(--muted);
-  }
-
-  /* EMPTY STATE */
-  .empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 4rem 2rem;
-    color: var(--muted);
-    text-align: center;
-    flex: 1;
-  }
-
-  .empty-icon { font-size: 2.5rem; margin-bottom: 0.8rem; opacity: 0.4; }
-  .empty-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--ink); margin-bottom: 0.4rem; }
-  .empty-desc { font-size: 0.85rem; max-width: 300px; line-height: 1.5; }
-
-  /* SEARCH BAR */
-  .search-bar {
-    display: flex;
-    gap: 0.7rem;
-    align-items: center;
-    padding: 0.8rem 2rem;
-    background: var(--cream);
-    border-bottom: 1px solid var(--line);
-    flex-shrink: 0;
-  }
-
-  .search-input {
-    flex: 1;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    padding: 0.5rem 0.9rem;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.85rem;
-    color: var(--ink);
-    outline: none;
-    transition: border 0.2s;
-  }
-
-  .search-input:focus { border-color: var(--accent); }
-  .search-input::placeholder { color: var(--muted); }
-
-  /* PERSON DETAIL */
-  .person-detail-notes { margin-top: 1.2rem; }
-  .person-note-item {
-    background: var(--cream);
-    border-radius: 7px;
-    padding: 0.8rem 1rem;
-    margin-bottom: 0.6rem;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .person-note-item:hover { background: var(--line); }
-  .person-note-item-title { font-size: 0.88rem; font-weight: 500; margin-bottom: 0.2rem; }
-  .person-note-item-date { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--muted); }
-
-  /* COLOR PALETTE */
-  .color-row { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
-  .color-dot {
-    width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
-    border: 2px solid transparent; transition: all 0.15s;
-  }
-  .color-dot.selected { border-color: var(--ink); transform: scale(1.2); }
-
-  /* MINDMAP relative container */
-  .mindmap-wrapper {
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .filter-chip {
-    font-size: 0.75rem;
-    padding: 0.25rem 0.7rem;
-    border-radius: 20px;
-    border: 1px solid var(--line);
-    background: white;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.15s;
-    font-family: 'DM Mono', monospace;
-  }
-  .filter-chip.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
-
-  .mindmap-legend {
-    position: absolute;
-    top: 1rem; left: 1rem;
-    background: rgba(245,240,232,0.92);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.7rem 1rem;
-    font-size: 0.72rem;
-    font-family: 'DM Mono', monospace;
-    color: var(--muted);
-    z-index: 10;
-  }
-  .legend-item { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
-  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+:root {
+  --ink: #1a1a2e; --paper: #f5f0e8; --cream: #ede8dc; --accent: #c4622d; --accent-light: #e8845a;
+  --muted: #8a8070; --line: #d4cec4; --green: #4a7c59; --blue: #3d6b8e; --purple: #6b4c8e;
+  --gold: #b8860b; --card-bg: #faf7f2; --shadow: 0 2px 12px rgba(26,26,46,0.08);
+  --shadow-lg: 0 8px 32px rgba(26,26,46,0.14); --header-h: 54px; --bottom-nav-h: 58px;
+  --hl1: #ffe58a; --hl2: #ff9f43;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; }
+
+header {
+  background: var(--ink); height: var(--header-h); display: flex; align-items: center;
+  justify-content: space-between; padding: 0 1rem; flex-shrink: 0; z-index: 50;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+.logo { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--paper); }
+.logo span { color: var(--accent-light); font-style: italic; }
+.icon-btn { background: none; border: none; color: #a09880; font-size: 1.1rem; width: 36px; height: 36px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.icon-btn:hover { background: rgba(255,255,255,0.1); color: var(--paper); }
+.sidebar-toggle { display: none; }
+
+.app { display: flex; flex: 1; overflow: hidden; }
+
+.sidebar {
+  width: 228px; background: var(--ink); color: var(--paper); display: flex; flex-direction: column;
+  flex-shrink: 0; overflow-y: auto; transition: transform 0.28s ease; z-index: 40;
+}
+.sidebar-section { padding: 0.9rem 1rem 0.7rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.sidebar-label { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: #50483a; margin-bottom: 0.45rem; }
+.sidebar-item { display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.5rem; border-radius: 5px; cursor: pointer; font-size: 0.81rem; color: #a09880; transition: all 0.15s; margin-bottom: 0.05rem; }
+.sidebar-item:hover { background: rgba(255,255,255,0.06); color: var(--paper); }
+.sidebar-item.active { background: rgba(196,98,45,0.2); color: var(--accent-light); }
+.sidebar-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.sidebar-count { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 0.66rem; color: #50483a; }
+.sidebar-add { display: flex; align-items: center; gap: 0.4rem; width: 100%; background: rgba(196,98,45,0.12); border: 1px dashed rgba(196,98,45,0.35); color: var(--accent-light); font-family: 'DM Sans', sans-serif; font-size: 0.76rem; padding: 0.35rem 0.65rem; border-radius: 5px; cursor: pointer; transition: all 0.2s; margin-top: 0.3rem; }
+.sidebar-add:hover { background: rgba(196,98,45,0.22); }
+
+main { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.view { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+.view.active { display: flex; }
+.view-header { padding: 0.9rem 1.2rem 0.7rem; border-bottom: 1px solid var(--line); background: var(--card-bg); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.view-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 600; }
+.view-sub { font-size: 0.74rem; color: var(--muted); margin-top: 0.1rem; }
+.view-body { flex: 1; overflow-y: auto; padding: 1rem 1.2rem; }
+
+.primary-btn { background: var(--accent); color: white; border: none; padding: 0.45rem 0.9rem; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+.primary-btn:hover { background: var(--accent-light); }
+.ghost-btn { background: none; border: 1px solid var(--line); color: var(--muted); padding: 0.45rem 0.9rem; border-radius: 6px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.8rem; transition: all 0.2s; }
+.ghost-btn:hover { border-color: var(--ink); color: var(--ink); }
+.danger-btn { background: none; border: 1px solid #e05252; color: #e05252; padding: 0.45rem 0.9rem; border-radius: 6px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.8rem; transition: all 0.2s; margin-right: auto; }
+.danger-btn:hover { background: #fdf0f0; }
+
+.search-row { display: flex; gap: 0.55rem; align-items: center; padding: 0.6rem 1.2rem; background: var(--cream); border-bottom: 1px solid var(--line); flex-shrink: 0; flex-wrap: wrap; }
+.search-input { flex: 1; min-width: 100px; background: white; border: 1px solid var(--line); border-radius: 7px; padding: 0.42rem 0.75rem; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; color: var(--ink); outline: none; transition: border 0.2s; }
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--muted); }
+
+.para-pills { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.para-pill { font-size: 0.68rem; padding: 0.2rem 0.6rem; border-radius: 20px; border: 1px solid var(--line); background: white; color: var(--muted); cursor: pointer; transition: all 0.15s; font-family: 'DM Mono', monospace; }
+.para-pill.active { color: white; border-color: transparent; }
+.para-pill[data-p="P"].active { background: var(--accent); }
+.para-pill[data-p="A"].active { background: var(--green); }
+.para-pill[data-p="R"].active { background: var(--blue); }
+.para-pill[data-p="X"].active { background: var(--muted); }
+
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px,1fr)); gap: 0.85rem; }
+.note-card { background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; padding: 0.95rem 1.05rem; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+.note-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--accent-light); }
+.note-card-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 10px 10px 0 0; }
+.note-card-title { font-family: 'Playfair Display', serif; font-size: 0.93rem; font-weight: 600; margin-bottom: 0.3rem; line-height: 1.3; }
+.note-card-preview { font-size: 0.78rem; color: var(--muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0.65rem; }
+.note-card-meta { display: flex; flex-wrap: wrap; gap: 0.28rem; align-items: center; }
+.tag { font-size: 0.66rem; padding: 0.14rem 0.48rem; border-radius: 20px; font-family: 'DM Mono', monospace; }
+.tag-topic { background: #e8f0ea; color: var(--green); }
+.tag-person { background: #e8eef5; color: var(--blue); }
+.tag-para { font-size: 0.64rem; padding: 0.12rem 0.48rem; border-radius: 20px; font-family: 'DM Mono', monospace; font-weight: 600; color: white; }
+.note-date { font-family: 'DM Mono', monospace; font-size: 0.63rem; color: var(--muted); margin-left: auto; }
+
+.quick-capture { background: var(--ink); padding: 0.7rem 1.2rem; display: flex; gap: 0.65rem; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; }
+.quick-input { flex: 1; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 0.55rem 0.85rem; color: var(--paper); font-family: 'DM Sans', sans-serif; font-size: 0.86rem; outline: none; transition: border 0.2s; }
+.quick-input::placeholder { color: #60584a; }
+.quick-input:focus { border-color: var(--accent-light); }
+.quick-btn { background: var(--accent); border: none; color: white; padding: 0.55rem 0.95rem; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: all 0.2s; white-space: nowrap; }
+.quick-btn:hover { background: var(--accent-light); }
+
+.people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px,1fr)); gap: 0.85rem; }
+.person-card { background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; cursor: pointer; transition: all 0.2s; }
+.person-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.person-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; color: white; margin-bottom: 0.65rem; flex-shrink: 0; }
+.person-name { font-family: 'Playfair Display', serif; font-size: 0.93rem; font-weight: 600; margin-bottom: 0.15rem; }
+.person-org { font-size: 0.74rem; color: var(--muted); margin-bottom: 0.55rem; }
+.person-stats { display: flex; gap: 0.9rem; font-family: 'DM Mono', monospace; font-size: 0.66rem; color: var(--muted); }
+.person-stats span { color: var(--ink); font-weight: 600; }
+
+.topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px,1fr)); gap: 0.85rem; }
+.topic-card { background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+.topic-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+.para-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px,1fr)); gap: 0.85rem; }
+.para-section-card { background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.para-section-hdr { padding: 0.75rem 0.95rem; display: flex; align-items: center; gap: 0.55rem; }
+.para-section-title { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 600; }
+.para-section-desc { font-size: 0.72rem; color: var(--muted); }
+.para-note-row { padding: 0.5rem 0.95rem; border-top: 1px solid var(--line); font-size: 0.78rem; cursor: pointer; transition: background 0.15s; display: flex; align-items: center; gap: 0.45rem; }
+.para-note-row:hover { background: var(--cream); }
+.para-empty { padding: 0.65rem 0.95rem; font-size: 0.76rem; color: var(--muted); font-style: italic; }
+
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(26,26,46,0.55); backdrop-filter: blur(3px); z-index: 200; align-items: flex-start; justify-content: center; padding: 1rem; overflow-y: auto; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--card-bg); border-radius: 12px; width: 560px; max-width: 100%; margin: auto; box-shadow: var(--shadow-lg); animation: slideUp 0.22s ease; }
+@keyframes slideUp { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform: translateY(0); } }
+.modal-header { padding: 1.1rem 1.3rem 0.8rem; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 600; }
+.modal-close { background: none; border: none; font-size: 1.15rem; color: var(--muted); cursor: pointer; padding: 0.2rem 0.4rem; border-radius: 4px; }
+.modal-close:hover { color: var(--ink); }
+.modal-body { padding: 1.1rem 1.3rem; }
+.modal-footer { padding: 0.8rem 1.3rem; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 0.55rem; align-items: center; }
+
+.form-group { margin-bottom: 0.95rem; }
+.form-label { display: block; font-size: 0.7rem; font-family: 'DM Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.32rem; }
+.form-input, .form-textarea, .form-select { width: 100%; background: white; border: 1px solid var(--line); border-radius: 7px; padding: 0.55rem 0.8rem; font-family: 'DM Sans', sans-serif; font-size: 0.86rem; color: var(--ink); outline: none; transition: border 0.2s; }
+.form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent); }
+.form-textarea { resize: vertical; min-height: 95px; line-height: 1.6; }
+.form-row { display: flex; gap: 0.65rem; }
+.form-row .form-group { flex: 1; }
+
+.tag-picker-wrap { background: white; border: 1px solid var(--line); border-radius: 7px; padding: 0.45rem; }
+.tag-picker { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.tag-pill { display: flex; align-items: center; gap: 0.25rem; padding: 0.16rem 0.55rem; border-radius: 20px; font-size: 0.74rem; cursor: pointer; transition: all 0.15s; }
+.tag-pill.sel-topic { background: #d4e8d8; color: var(--green); }
+.tag-pill.sel-person { background: #d4e0eb; color: var(--blue); }
+.tag-pill.unsel { background: var(--cream); color: var(--muted); }
+.tag-pill.unsel:hover { background: var(--line); color: var(--ink); }
+
+.inline-add-row { display: flex; gap: 0.45rem; margin-top: 0.45rem; flex-wrap: wrap; }
+.inline-input { flex: 1; min-width: 80px; background: var(--cream); border: 1px solid var(--line); border-radius: 6px; padding: 0.34rem 0.65rem; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; color: var(--ink); outline: none; }
+.inline-input:focus { border-color: var(--accent); }
+.inline-save-btn { background: var(--accent); color: white; border: none; border-radius: 6px; padding: 0.34rem 0.65rem; font-size: 0.76rem; cursor: pointer; white-space: nowrap; }
+
+.color-row { display: flex; gap: 0.4rem; margin-top: 0.3rem; flex-wrap: wrap; }
+.color-dot { width: 21px; height: 21px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all 0.15s; }
+.color-dot.selected { border-color: var(--ink); transform: scale(1.2); }
+
+/* Progressive Summarization */
+.hl-toolbar { display: flex; gap: 0.45rem; align-items: center; margin-bottom: 0.45rem; padding: 0.38rem 0.55rem; background: var(--cream); border-radius: 7px; flex-wrap: wrap; }
+.hl-btn { padding: 0.25rem 0.65rem; border: none; border-radius: 5px; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.7rem; font-weight: 500; transition: opacity 0.15s; }
+.hl-btn-1 { background: var(--hl1); color: #5a4a00; }
+.hl-btn-2 { background: var(--hl2); color: white; }
+.hl-btn-clear { background: var(--line); color: var(--muted); }
+.hl-btn:hover { opacity: 0.78; }
+.hl-info { font-size: 0.68rem; color: var(--muted); font-family: 'DM Mono', monospace; margin-left: auto; }
+
+.note-content-editable { min-height: 115px; background: white; border: 1px solid var(--line); border-radius: 7px; padding: 0.65rem 0.85rem; font-size: 0.86rem; line-height: 1.7; color: var(--ink); outline: none; transition: border 0.2s; white-space: pre-wrap; word-break: break-word; }
+.note-content-editable:focus { border-color: var(--accent); }
+.note-content-editable mark.hl1 { background: var(--hl1); color: inherit; border-radius: 2px; padding: 0 1px; }
+.note-content-editable mark.hl2 { background: var(--hl2); color: #fff; border-radius: 2px; padding: 0 1px; font-weight: 600; }
+
+.pd-note-item { background: var(--cream); border-radius: 7px; padding: 0.65rem 0.85rem; margin-bottom: 0.45rem; cursor: pointer; transition: background 0.15s; }
+.pd-note-item:hover { background: var(--line); }
+.pd-note-title { font-size: 0.83rem; font-weight: 500; margin-bottom: 0.12rem; }
+.pd-note-date { font-family: 'DM Mono', monospace; font-size: 0.64rem; color: var(--muted); }
+
+.mindmap-wrap { flex: 1; position: relative; overflow: hidden; }
+#mm-canvas { width: 100%; height: 100%; cursor: grab; background: var(--paper); display: block; }
+#mm-canvas:active { cursor: grabbing; }
+.mm-controls { position: absolute; bottom: 1rem; right: 1rem; display: flex; flex-direction: column; gap: 0.32rem; }
+.mm-btn { width: 32px; height: 32px; background: var(--ink); color: var(--paper); border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+.mm-btn:hover { background: var(--accent); }
+.mm-legend { position: absolute; top: 0.7rem; left: 0.7rem; background: rgba(245,240,232,0.92); border: 1px solid var(--line); border-radius: 8px; padding: 0.55rem 0.85rem; font-size: 0.68rem; font-family: 'DM Mono', monospace; color: var(--muted); }
+.mm-legend-item { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.22rem; }
+.mm-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+.bottom-nav { display: none; height: var(--bottom-nav-h); background: var(--ink); border-top: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; z-index: 50; }
+.bottom-nav-inner { display: flex; height: 100%; }
+.bnav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.18rem; background: none; border: none; color: #a09880; font-family: 'DM Mono', monospace; font-size: 0.52rem; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; transition: color 0.2s; }
+.bnav-btn .bnav-icon { font-size: 1.05rem; }
+.bnav-btn.active { color: var(--accent-light); }
+
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 39; }
+.sidebar-overlay.open { display: block; }
+
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.5rem 1.5rem; color: var(--muted); text-align: center; }
+.empty-icon { font-size: 2rem; margin-bottom: 0.65rem; opacity: 0.35; }
+.empty-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--ink); margin-bottom: 0.3rem; }
+.empty-desc { font-size: 0.8rem; max-width: 270px; line-height: 1.5; }
+
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+@media (max-width: 660px) {
+  .sidebar { position: fixed; top: var(--header-h); left: 0; bottom: var(--bottom-nav-h); transform: translateX(-100%); width: 235px; }
+  .sidebar.open { transform: translateX(0); box-shadow: 4px 0 20px rgba(0,0,0,0.3); }
+  .sidebar-overlay.open { display: block; }
+  .bottom-nav { display: block; }
+  .sidebar-toggle { display: flex; }
+  .notes-grid, .people-grid, .topics-grid, .para-grid { grid-template-columns: 1fr; }
+  .form-row { flex-direction: column; gap: 0; }
+  .view-header { padding: 0.75rem 1rem 0.6rem; }
+  .view-body { padding: 0.8rem 1rem; }
+  .quick-capture { padding: 0.55rem 0.85rem; }
+  .search-row { padding: 0.55rem 1rem; }
+}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">Second <span>Brain</span></div>
-  <nav>
-    <button class="active" onclick="switchView('notes')">Notes</button>
-    <button onclick="switchView('people')">People</button>
-    <button onclick="switchView('topics')">Topics</button>
-    <button onclick="switchView('mindmap')">Mind Map</button>
-  </nav>
+  <div style="display:flex;align-items:center;gap:0.55rem;">
+    <button class="icon-btn sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="logo">Second <span>Brain</span></div>
+  </div>
+  <button class="icon-btn" onclick="openNewNote()" title="New Note" style="color:var(--accent-light);font-size:1.25rem;">✦</button>
 </header>
 
+<div class="sidebar-overlay" id="sb-overlay" onclick="toggleSidebar()"></div>
+
 <div class="app">
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="sidebar-section">
-      <div class="sidebar-label">Quick Filters</div>
-      <div class="sidebar-item active" id="filter-all" onclick="setFilter('all')">
-        <span>📋</span> All Notes
-        <span class="sidebar-count" id="count-all">0</span>
-      </div>
-      <div class="sidebar-item" id="filter-recent" onclick="setFilter('recent')">
-        <span>⚡</span> Recent (7d)
-        <span class="sidebar-count" id="count-recent">0</span>
-      </div>
-      <div class="sidebar-item" id="filter-untagged" onclick="setFilter('untagged')">
-        <span>◯</span> Untagged
-        <span class="sidebar-count" id="count-untagged">0</span>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">All Notes</div>
+    <div class="sidebar-item active" id="sf-all" onclick="setFilter('all')"><span>📋</span>All<span class="sidebar-count" id="sc-all">0</span></div>
+    <div class="sidebar-item" id="sf-recent" onclick="setFilter('recent')"><span>⚡</span>Recent 7d<span class="sidebar-count" id="sc-recent">0</span></div>
+    <div class="sidebar-item" id="sf-untagged" onclick="setFilter('untagged')"><span>◯</span>Untagged<span class="sidebar-count" id="sc-untagged">0</span></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">PARA</div>
+    <div class="sidebar-item" id="sf-P" onclick="setFilter('P')"><span style="color:#c4622d">▶</span>Projects<span class="sidebar-count" id="sc-P">0</span></div>
+    <div class="sidebar-item" id="sf-A" onclick="setFilter('A')"><span style="color:#4a7c59">◈</span>Areas<span class="sidebar-count" id="sc-A">0</span></div>
+    <div class="sidebar-item" id="sf-R" onclick="setFilter('R')"><span style="color:#3d6b8e">◉</span>Resources<span class="sidebar-count" id="sc-R">0</span></div>
+    <div class="sidebar-item" id="sf-X" onclick="setFilter('X')"><span style="color:#8a8070">▣</span>Archive<span class="sidebar-count" id="sc-X">0</span></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Topics</div>
+    <div id="sb-topics"></div>
+    <button class="sidebar-add" onclick="openAddTopic()">＋ Topic</button>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">People</div>
+    <div id="sb-people"></div>
+    <button class="sidebar-add" onclick="openAddPerson()">＋ Person</button>
+  </div>
+</aside>
+
+<main>
+  <!-- NOTES -->
+  <div class="view active" id="view-notes">
+    <div class="view-header">
+      <div><div class="view-title">Notes</div><div class="view-sub" id="notes-sub">—</div></div>
+      <button class="primary-btn" onclick="openNewNote()">✦ New</button>
+    </div>
+    <div class="search-row">
+      <input class="search-input" id="notes-search" placeholder="Search…" oninput="renderNotes()">
+      <div class="para-pills">
+        <div class="para-pill" data-p="P" onclick="togglePF('P')">P</div>
+        <div class="para-pill" data-p="A" onclick="togglePF('A')">A</div>
+        <div class="para-pill" data-p="R" onclick="togglePF('R')">R</div>
+        <div class="para-pill" data-p="X" onclick="togglePF('X')">X</div>
       </div>
     </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-label">Topics</div>
-      <div id="sidebar-topics"></div>
-      <button class="add-btn" onclick="openAddTopic()">＋ Add Topic</button>
+    <div class="view-body"><div class="notes-grid" id="notes-grid"></div></div>
+    <div class="quick-capture">
+      <input class="quick-input" id="quick-input" placeholder="Quick capture — Enter to save…" onkeydown="if(event.key==='Enter')quickCapture()">
+      <button class="quick-btn" onclick="quickCapture()">Capture</button>
     </div>
+  </div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-label">People</div>
-      <div id="sidebar-people"></div>
-      <button class="add-btn" onclick="openAddPerson()">＋ Add Person</button>
+  <!-- PEOPLE -->
+  <div class="view" id="view-people">
+    <div class="view-header">
+      <div><div class="view-title">People</div><div class="view-sub">Your network</div></div>
+      <button class="primary-btn" onclick="openAddPerson()">✦ Add</button>
     </div>
-  </aside>
+    <div class="search-row"><input class="search-input" id="people-search" placeholder="Search people…" oninput="renderPeople()"></div>
+    <div class="view-body"><div class="people-grid" id="people-grid"></div></div>
+  </div>
 
-  <!-- MAIN -->
-  <main>
-
-    <!-- NOTES VIEW -->
-    <div class="view active" id="view-notes">
-      <div class="notes-header">
-        <div>
-          <div class="view-title">Notes</div>
-          <div class="view-subtitle" id="notes-subtitle">Your captured thoughts</div>
-        </div>
-        <button class="primary-btn" onclick="openNewNote()">✦ New Note</button>
-      </div>
-      <div class="search-bar">
-        <input class="search-input" id="notes-search" placeholder="Search notes…" oninput="renderNotes()">
-        <span style="font-size:0.75rem;color:var(--muted);font-family:'DM Mono',monospace">Filter:</span>
-        <div id="search-filters" style="display:flex;gap:0.4rem;flex-wrap:wrap;"></div>
-      </div>
-      <div class="notes-body">
-        <div class="notes-grid" id="notes-grid"></div>
-      </div>
-      <div class="quick-capture">
-        <input class="quick-input" id="quick-input" placeholder="Quick capture — type a thought and press Enter…" onkeydown="if(event.key==='Enter')quickCapture()">
-        <button class="quick-btn" onclick="quickCapture()">Capture</button>
-      </div>
+  <!-- TOPICS -->
+  <div class="view" id="view-topics">
+    <div class="view-header">
+      <div><div class="view-title">Topics</div><div class="view-sub">Knowledge domains</div></div>
+      <button class="primary-btn" onclick="openAddTopic()">✦ Add</button>
     </div>
+    <div class="view-body"><div class="topics-grid" id="topics-grid"></div></div>
+  </div>
 
-    <!-- PEOPLE VIEW -->
-    <div class="view" id="view-people">
-      <div class="notes-header">
-        <div>
-          <div class="view-title">People</div>
-          <div class="view-subtitle">Your professional network</div>
-        </div>
-        <button class="primary-btn" onclick="openAddPerson()">✦ Add Person</button>
-      </div>
-      <div class="search-bar">
-        <input class="search-input" id="people-search" placeholder="Search people…" oninput="renderPeople()">
-      </div>
-      <div class="people-grid" id="people-grid"></div>
+  <!-- PARA -->
+  <div class="view" id="view-para">
+    <div class="view-header">
+      <div><div class="view-title">PARA</div><div class="view-sub">Projects · Areas · Resources · Archive</div></div>
     </div>
+    <div class="view-body"><div class="para-grid" id="para-grid"></div></div>
+  </div>
 
-    <!-- TOPICS VIEW -->
-    <div class="view" id="view-topics">
-      <div class="notes-header">
-        <div>
-          <div class="view-title">Topics</div>
-          <div class="view-subtitle">Organise knowledge by domain</div>
-        </div>
-        <button class="primary-btn" onclick="openAddTopic()">✦ Add Topic</button>
-      </div>
-      <div style="padding:1.5rem 2rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;" id="topics-grid"></div>
+  <!-- MINDMAP -->
+  <div class="view" id="view-mindmap">
+    <div class="view-header">
+      <div><div class="view-title">Mind Map</div><div class="view-sub">Visual knowledge landscape</div></div>
+      <select class="form-select" style="width:auto;padding:0.35rem 0.65rem;font-size:0.78rem;" id="mm-sel" onchange="drawMap()">
+        <option value="all">All Topics</option>
+      </select>
     </div>
-
-    <!-- MIND MAP VIEW -->
-    <div class="view" id="view-mindmap">
-      <div class="notes-header">
-        <div>
-          <div class="view-title">Mind Map</div>
-          <div class="view-subtitle">Visual overview of your knowledge landscape</div>
-        </div>
-        <div style="display:flex;gap:0.5rem;">
-          <select class="form-select" style="width:auto;padding:0.4rem 0.8rem;font-size:0.82rem;" id="map-root-select" onchange="drawMindMap()">
-            <option value="all">All Topics</option>
-          </select>
-        </div>
+    <div class="mindmap-wrap">
+      <canvas id="mm-canvas"></canvas>
+      <div class="mm-legend">
+        <div class="mm-legend-item"><div class="mm-legend-dot" style="background:#4a7c59"></div>Topic</div>
+        <div class="mm-legend-item"><div class="mm-legend-dot" style="background:#3d6b8e"></div>Person</div>
+        <div class="mm-legend-item"><div class="mm-legend-dot" style="background:#c4622d"></div>Note</div>
       </div>
-      <div class="mindmap-wrapper">
-        <canvas id="mindmap-canvas"></canvas>
-        <div class="mindmap-legend">
-          <div class="legend-item"><div class="legend-dot" style="background:#4a7c59"></div> Topic</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#3d6b8e"></div> Person</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#c4622d"></div> Note</div>
-        </div>
-        <div class="mindmap-controls">
-          <button class="map-ctrl-btn" onclick="mapZoom(1.2)" title="Zoom in">＋</button>
-          <button class="map-ctrl-btn" onclick="mapZoom(0.83)" title="Zoom out">－</button>
-          <button class="map-ctrl-btn" onclick="resetMap()" title="Reset">⊙</button>
-        </div>
+      <div class="mm-controls">
+        <button class="mm-btn" onclick="mmZoom(1.2)">＋</button>
+        <button class="mm-btn" onclick="mmZoom(0.83)">－</button>
+        <button class="mm-btn" onclick="mmReset()">⊙</button>
       </div>
     </div>
-
-  </main>
+  </div>
+</main>
 </div>
 
-<!-- ====== MODALS ====== -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bnav-btn active" id="bn-notes" onclick="switchView('notes')"><span class="bnav-icon">📋</span>Notes</button>
+    <button class="bnav-btn" id="bn-people" onclick="switchView('people')"><span class="bnav-icon">👤</span>People</button>
+    <button class="bnav-btn" id="bn-topics" onclick="switchView('topics')"><span class="bnav-icon">◎</span>Topics</button>
+    <button class="bnav-btn" id="bn-para" onclick="switchView('para')"><span class="bnav-icon">⊞</span>PARA</button>
+    <button class="bnav-btn" id="bn-mindmap" onclick="switchView('mindmap')"><span class="bnav-icon">✦</span>Map</button>
+  </div>
+</nav>
 
 <!-- NOTE MODAL -->
 <div class="modal-overlay" id="note-modal">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title" id="note-modal-title">New Note</div>
-      <button class="modal-close" onclick="closeModal('note-modal')">✕</button>
+<div class="modal">
+  <div class="modal-header">
+    <div class="modal-title" id="nm-title">New Note</div>
+    <button class="modal-close" onclick="closeModal('note-modal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input class="form-input" id="n-title" placeholder="Note title…">
     </div>
-    <div class="modal-body">
-      <div class="form-group">
-        <label class="form-label">Title</label>
-        <input class="form-input" id="note-title" placeholder="Give this note a title…">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Content</label>
-        <textarea class="form-textarea" id="note-content" placeholder="Write your thoughts here…"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Topics</label>
-        <div class="tag-picker" id="note-topic-picker"></div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">People</label>
-        <div class="tag-picker" id="note-person-picker"></div>
+    <div class="form-group">
+      <label class="form-label">PARA Type</label>
+      <div style="display:flex;gap:0.4rem;flex-wrap:wrap;" id="n-para-pick">
+        <div class="para-pill" data-p="P" onclick="selPara('P')">▶ Project</div>
+        <div class="para-pill" data-p="A" onclick="selPara('A')">◈ Area</div>
+        <div class="para-pill" data-p="R" onclick="selPara('R')">◉ Resource</div>
+        <div class="para-pill" data-p="X" onclick="selPara('X')">▣ Archive</div>
+        <div class="para-pill" data-p="" onclick="selPara('')">— None</div>
       </div>
     </div>
-    <div class="modal-footer">
-      <button class="danger-btn" id="note-delete-btn" onclick="deleteCurrentNote()" style="display:none">Delete</button>
-      <button class="ghost-btn" onclick="closeModal('note-modal')">Cancel</button>
-      <button class="primary-btn" onclick="saveNote()">Save Note</button>
+    <div class="form-group">
+      <label class="form-label">Content <span style="float:right;font-size:0.63rem;font-weight:400;letter-spacing:0;">Select text → apply highlight</span></label>
+      <div class="hl-toolbar">
+        <button class="hl-btn hl-btn-1" onclick="applyHL('hl1')">● Pass 1</button>
+        <button class="hl-btn hl-btn-2" onclick="applyHL('hl2')">● Pass 2</button>
+        <button class="hl-btn hl-btn-clear" onclick="clearHL()">✕ Clear</button>
+        <span class="hl-info">Progressive Summarization</span>
+      </div>
+      <div class="note-content-editable" id="n-content" contenteditable="true" spellcheck="true"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Topics <button style="float:right;background:none;border:none;color:var(--accent);font-size:0.7rem;cursor:pointer;font-family:'DM Mono',monospace;" onclick="toggleIA('topic')">＋ new</button></label>
+      <div class="tag-picker-wrap">
+        <div class="tag-picker" id="n-topics"></div>
+        <div class="inline-add-row" id="ia-topic" style="display:none;">
+          <input class="inline-input" id="ia-topic-name" placeholder="Topic name…">
+          <select class="inline-input" id="ia-topic-color" style="width:auto;flex:0 0 auto;padding:0.34rem 0.5rem;">
+            <option value="#4a7c59">Green</option><option value="#3d6b8e">Blue</option>
+            <option value="#c4622d">Orange</option><option value="#6b4c8e">Purple</option>
+            <option value="#b8860b">Gold</option><option value="#c45078">Rose</option>
+          </select>
+          <button class="inline-save-btn" onclick="iaAddTopic()">Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">People <button style="float:right;background:none;border:none;color:var(--accent);font-size:0.7rem;cursor:pointer;font-family:'DM Mono',monospace;" onclick="toggleIA('person')">＋ new</button></label>
+      <div class="tag-picker-wrap">
+        <div class="tag-picker" id="n-people"></div>
+        <div class="inline-add-row" id="ia-person" style="display:none;">
+          <input class="inline-input" id="ia-person-name" placeholder="Full name…">
+          <input class="inline-input" id="ia-person-org" placeholder="Org / Team…">
+          <button class="inline-save-btn" onclick="iaAddPerson()">Add</button>
+        </div>
+      </div>
     </div>
   </div>
+  <div class="modal-footer">
+    <button class="danger-btn" id="n-del" onclick="deleteNote()" style="display:none">Delete</button>
+    <button class="ghost-btn" onclick="closeModal('note-modal')">Cancel</button>
+    <button class="primary-btn" onclick="saveNote()">Save</button>
+  </div>
+</div>
 </div>
 
 <!-- PERSON MODAL -->
 <div class="modal-overlay" id="person-modal">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title" id="person-modal-title">Add Person</div>
-      <button class="modal-close" onclick="closeModal('person-modal')">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-group">
-        <label class="form-label">Full Name</label>
-        <input class="form-input" id="person-name" placeholder="e.g. Sarah Tan">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Organisation / Team</label>
-        <input class="form-input" id="person-org" placeholder="e.g. Risk Management, MAS">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Role</label>
-        <input class="form-input" id="person-role" placeholder="e.g. Head of Portfolio Risk">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Notes about this person</label>
-        <textarea class="form-textarea" id="person-notes" placeholder="What do you know about them? What are they working on?" style="min-height:80px;"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Avatar Colour</label>
-        <div class="color-row" id="person-color-row"></div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="danger-btn" id="person-delete-btn" onclick="deleteCurrentPerson()" style="display:none">Delete</button>
-      <button class="ghost-btn" onclick="closeModal('person-modal')">Cancel</button>
-      <button class="primary-btn" onclick="savePerson()">Save</button>
-    </div>
+<div class="modal">
+  <div class="modal-header">
+    <div class="modal-title" id="pm-title">Add Person</div>
+    <button class="modal-close" onclick="closeModal('person-modal')">✕</button>
   </div>
+  <div class="modal-body">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="p-name" placeholder="e.g. Sarah Tan"></div>
+      <div class="form-group"><label class="form-label">Organisation</label><input class="form-input" id="p-org" placeholder="Team / Company"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Role</label><input class="form-input" id="p-role" placeholder="e.g. Head of Risk"></div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="p-notes" placeholder="What are they working on? Key context…" style="min-height:70px;"></textarea></div>
+    <div class="form-group"><label class="form-label">Avatar Colour</label><div class="color-row" id="p-colors"></div></div>
+  </div>
+  <div class="modal-footer">
+    <button class="danger-btn" id="p-del" onclick="deletePerson()" style="display:none">Delete</button>
+    <button class="ghost-btn" onclick="closeModal('person-modal')">Cancel</button>
+    <button class="primary-btn" onclick="savePerson()">Save</button>
+  </div>
+</div>
 </div>
 
 <!-- TOPIC MODAL -->
 <div class="modal-overlay" id="topic-modal">
-  <div class="modal" style="width:420px;">
-    <div class="modal-header">
-      <div class="modal-title" id="topic-modal-title">Add Topic</div>
-      <button class="modal-close" onclick="closeModal('topic-modal')">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-group">
-        <label class="form-label">Topic Name</label>
-        <input class="form-input" id="topic-name" placeholder="e.g. Investment Strategy">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Description (optional)</label>
-        <input class="form-input" id="topic-desc" placeholder="Brief description…">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Colour</label>
-        <div class="color-row" id="topic-color-row"></div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="danger-btn" id="topic-delete-btn" onclick="deleteCurrentTopic()" style="display:none">Delete</button>
-      <button class="ghost-btn" onclick="closeModal('topic-modal')">Cancel</button>
-      <button class="primary-btn" onclick="saveTopic()">Save</button>
-    </div>
+<div class="modal" style="max-width:400px;">
+  <div class="modal-header">
+    <div class="modal-title" id="tm-title">Add Topic</div>
+    <button class="modal-close" onclick="closeModal('topic-modal')">✕</button>
   </div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Topic Name</label><input class="form-input" id="t-name" placeholder="e.g. Investment Strategy"></div>
+    <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="t-desc" placeholder="Optional…"></div>
+    <div class="form-group"><label class="form-label">Colour</label><div class="color-row" id="t-colors"></div></div>
+  </div>
+  <div class="modal-footer">
+    <button class="danger-btn" id="t-del" onclick="deleteTopic()" style="display:none">Delete</button>
+    <button class="ghost-btn" onclick="closeModal('topic-modal')">Cancel</button>
+    <button class="primary-btn" onclick="saveTopic()">Save</button>
+  </div>
+</div>
 </div>
 
 <!-- PERSON DETAIL MODAL -->
-<div class="modal-overlay" id="person-detail-modal">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title" id="pd-name">—</div>
-      <button class="modal-close" onclick="closeModal('person-detail-modal')">✕</button>
+<div class="modal-overlay" id="pd-modal">
+<div class="modal">
+  <div class="modal-header">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <div class="person-avatar" id="pd-av" style="width:38px;height:38px;font-size:0.95rem;margin:0;"></div>
+      <div><div class="modal-title" id="pd-name">—</div><div id="pd-sub" style="font-size:0.73rem;color:var(--muted);margin-top:0.1rem;"></div></div>
     </div>
-    <div class="modal-body">
-      <div style="display:flex;gap:1rem;align-items:flex-start;margin-bottom:1.2rem;">
-        <div class="person-avatar" id="pd-avatar" style="width:56px;height:56px;font-size:1.4rem;"></div>
-        <div>
-          <div id="pd-org" style="font-size:0.85rem;color:var(--muted);"></div>
-          <div id="pd-role" style="font-size:0.85rem;margin-top:0.2rem;"></div>
-          <div id="pd-bio" style="font-size:0.85rem;margin-top:0.6rem;line-height:1.5;color:#2a2a3e;"></div>
-        </div>
-      </div>
-      <div style="font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.6rem;">Notes mentioning this person</div>
-      <div id="pd-notes"></div>
-    </div>
-    <div class="modal-footer">
-      <button class="ghost-btn" onclick="editPersonFromDetail()">Edit</button>
-      <button class="primary-btn" onclick="closeModal('person-detail-modal')">Close</button>
-    </div>
+    <button class="modal-close" onclick="closeModal('pd-modal')">✕</button>
   </div>
+  <div class="modal-body">
+    <div id="pd-bio" style="font-size:0.83rem;line-height:1.6;margin-bottom:0.9rem;color:#2a2a3e;white-space:pre-wrap;"></div>
+    <div class="form-label" style="margin-bottom:0.45rem;">Notes mentioning this person</div>
+    <div id="pd-notes"></div>
+  </div>
+  <div class="modal-footer">
+    <button class="ghost-btn" onclick="editPersonFromDetail()">Edit</button>
+    <button class="primary-btn" onclick="closeModal('pd-modal')">Close</button>
+  </div>
+</div>
 </div>
 
 <script>
-// ====== DATA ======
-const AVATAR_COLORS = ['#4a7c59','#3d6b8e','#c4622d','#6b4c8e','#b8860b','#c45078','#2e7d7d','#8e4c3d'];
-const TOPIC_COLORS = ['#4a7c59','#3d6b8e','#c4622d','#6b4c8e','#b8860b','#c45078','#2e7d7d','#8e4c3d'];
+const COLORS = ['#4a7c59','#3d6b8e','#c4622d','#6b4c8e','#b8860b','#c45078','#2e7d7d','#8e4c3d'];
+const PMETA = { P:{label:'Project',color:'#c4622d',icon:'▶'}, A:{label:'Area',color:'#4a7c59',icon:'◈'}, R:{label:'Resource',color:'#3d6b8e',icon:'◉'}, X:{label:'Archive',color:'#8a8070',icon:'▣'} };
 
-let db = {
-  notes: [],
-  people: [],
-  topics: []
-};
+let db = {notes:[],people:[],topics:[]};
+let eNote=null, ePerson=null, eTopic=null;
+let sTops=[], sPeeps=[], sPara='', sPC=COLORS[0], sTC=COLORS[0];
+let cFilter='all', cFTopic=null, cFPerson=null, paraFs=[];
+let pdPid=null;
+let mmScale=1, mmOX=0, mmOY=0, mmDrag=false, mmDS=null;
 
-let editingNote = null;
-let editingPerson = null;
-let editingTopic = null;
-let selectedTopics = [];
-let selectedPeople = [];
-let currentFilter = 'all';
-let currentFilterTopic = null;
-let currentFilterPerson = null;
-let personDetailId = null;
-let selectedPersonColor = AVATAR_COLORS[0];
-let selectedTopicColor = TOPIC_COLORS[0];
-
-// Map state
-let mapScale = 1, mapOffX = 0, mapOffY = 0;
-let mapDragging = false, mapDragStart = null;
-let mapNodes = [], mapEdges = [];
-
-function save() { localStorage.setItem('second-brain-v2', JSON.stringify(db)); }
+const uid = () => Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const save = () => localStorage.setItem('sb4', JSON.stringify(db));
 function load() {
-  const raw = localStorage.getItem('second-brain-v2');
-  if (raw) { try { db = JSON.parse(raw); } catch(e) {} }
-  // Seed sample data if empty
-  if (!db.notes.length && !db.people.length && !db.topics.length) seedSample();
+  try { const r=localStorage.getItem('sb4'); if(r) db=JSON.parse(r); } catch(e){}
+  if (!db.notes.length && !db.people.length && !db.topics.length) seed();
 }
-
-function seedSample() {
-  db.topics = [
-    { id: uid(), name: 'Investment Strategy', desc: 'Portfolio and allocation ideas', color: '#4a7c59' },
-    { id: uid(), name: 'Risk Management', desc: 'Regulatory and internal risk', color: '#3d6b8e' },
-    { id: uid(), name: 'Operations', desc: 'Internal ops and efficiency', color: '#c4622d' },
-  ];
-  db.people = [
-    { id: uid(), name: 'Sarah Tan', org: 'Risk Management', role: 'Head of Portfolio Risk', notes: 'Working on new stress test framework. Key contact for MAS queries.', color: '#3d6b8e' },
-    { id: uid(), name: 'James Lim', org: 'Investments', role: 'Senior Portfolio Manager', notes: 'Manages EM equities sleeve. Interested in factor tilts.', color: '#4a7c59' },
-  ];
-  const t1 = db.topics[0].id, t2 = db.topics[1].id;
-  const p1 = db.people[0].id, p2 = db.people[1].id;
+function seed() {
+  db.topics = [{id:'t1',name:'Investment Strategy',desc:'Portfolio & allocation',color:'#4a7c59'},{id:'t2',name:'Risk Management',desc:'Internal & regulatory risk',color:'#3d6b8e'},{id:'t3',name:'Operations',desc:'Internal ops',color:'#c4622d'}];
+  db.people = [{id:'p1',name:'Sarah Tan',org:'Risk Management',role:'Head of Portfolio Risk',notes:'Working on new stress test framework. Key MAS contact.',color:'#3d6b8e'},{id:'p2',name:'James Lim',org:'Investments',role:'Senior Portfolio Manager',notes:'Manages EM equities. Interested in factor tilts.',color:'#4a7c59'}];
   db.notes = [
-    { id: uid(), title: 'Stress Test Framework — Q2 Update', content: 'Sarah mentioned the new stress test framework will be ready for review by end of quarter. Key scenarios include rate shock +300bps and EM contagion. Worth flagging to investment committee.', topics: [t2], people: [p1], created: Date.now() - 86400000 * 3 },
-    { id: uid(), title: 'Factor tilt discussion with James', content: 'James suggested we look at a value/quality tilt on the EM sleeve. Mentioned that momentum has underperformed in rising rate environments historically. Follow up: ask him for the backtested data.', topics: [t1], people: [p2], created: Date.now() - 86400000 * 7 },
-    { id: uid(), title: 'MAS consultation paper — key points', content: 'New consultation paper on liquidity risk for SWFs. Comment period closes in 6 weeks. Main ask: daily liquidity buffer for 10% of AUM in investment-grade instruments.', topics: [t2], people: [], created: Date.now() - 86400000 },
+    {id:'n1',title:'Stress Test Framework — Q2 Update',content:'Sarah mentioned the new stress test framework will be ready for review by end of quarter. Key scenarios include rate shock +300bps and EM contagion. Worth flagging to investment committee.',html:'Sarah mentioned the new stress test framework will be ready for review by end of quarter. <mark class="hl1">Key scenarios include rate shock +300bps and EM contagion.</mark> <mark class="hl2">Worth flagging to investment committee.</mark>',topics:['t2'],people:['p1'],para:'A',created:Date.now()-86400000*3},
+    {id:'n2',title:'Factor tilt discussion with James',content:'James suggested we look at a value/quality tilt on the EM sleeve. Mentioned that momentum has underperformed in rising rate environments. Follow up: ask him for the backtested data.',html:'James suggested we look at a value/quality tilt on the EM sleeve. <mark class="hl1">Mentioned that momentum has underperformed in rising rate environments.</mark> Follow up: <mark class="hl2">ask him for the backtested data.</mark>',topics:['t1'],people:['p2'],para:'P',created:Date.now()-86400000*7},
+    {id:'n3',title:'MAS consultation paper — key points',content:'New consultation paper on liquidity risk for SWFs. Comment period closes in 6 weeks. Main ask: daily liquidity buffer for 10% of AUM in investment-grade instruments.',html:'New consultation paper on liquidity risk for SWFs. <mark class="hl1">Comment period closes in 6 weeks.</mark> Main ask: <mark class="hl2">daily liquidity buffer for 10% of AUM in investment-grade instruments.</mark>',topics:['t2'],people:[],para:'R',created:Date.now()-86400000},
   ];
   save();
 }
 
-function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
-
-// ====== VIEW SWITCHING ======
+// VIEW SWITCHING
+const VIEWS = ['notes','people','topics','para','mindmap'];
 function switchView(v) {
-  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
-  document.getElementById('view-' + v).classList.add('active');
-  document.querySelectorAll('nav button')[['notes','people','topics','mindmap'].indexOf(v)].classList.add('active');
-  if (v === 'mindmap') { setTimeout(drawMindMap, 100); }
-  if (v === 'notes') renderNotes();
-  if (v === 'people') renderPeople();
-  if (v === 'topics') renderTopics();
+  VIEWS.forEach(id => {
+    document.getElementById('view-'+id).classList.toggle('active',id===v);
+    const b=document.getElementById('bn-'+id); if(b) b.classList.toggle('active',id===v);
+  });
+  if (v==='mindmap') setTimeout(drawMap,80);
+  if (v==='notes') renderNotes();
+  if (v==='people') renderPeople();
+  if (v==='topics') renderTopics();
+  if (v==='para') renderPara();
+  if (window.innerWidth<=660) closeSidebar();
 }
 
-// ====== SIDEBAR ======
+// SIDEBAR
+function toggleSidebar() {
+  const s=document.getElementById('sidebar'), o=document.getElementById('sb-overlay');
+  const op=s.classList.toggle('open'); o.classList.toggle('open',op);
+}
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sb-overlay').classList.remove('open'); }
+
 function renderSidebar() {
-  const now = Date.now();
-  const recent = db.notes.filter(n => now - n.created < 7*86400000);
-  const untagged = db.notes.filter(n => !n.topics.length && !n.people.length);
-  document.getElementById('count-all').textContent = db.notes.length;
-  document.getElementById('count-recent').textContent = recent.length;
-  document.getElementById('count-untagged').textContent = untagged.length;
-
-  // Topics
-  const topicEl = document.getElementById('sidebar-topics');
-  topicEl.innerHTML = '';
-  db.topics.forEach(t => {
-    const count = db.notes.filter(n => n.topics.includes(t.id)).length;
-    const div = document.createElement('div');
-    div.className = 'sidebar-item' + (currentFilterTopic === t.id ? ' active' : '');
-    div.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.name}<span class="sidebar-count">${count}</span>`;
-    div.onclick = () => { setFilterTopic(t.id); };
-    topicEl.appendChild(div);
+  const now=Date.now();
+  document.getElementById('sc-all').textContent=db.notes.length;
+  document.getElementById('sc-recent').textContent=db.notes.filter(n=>now-n.created<7*86400000).length;
+  document.getElementById('sc-untagged').textContent=db.notes.filter(n=>!n.topics.length&&!n.people.length).length;
+  ['P','A','R','X'].forEach(p=>{ document.getElementById('sc-'+p).textContent=db.notes.filter(n=>n.para===p).length; });
+  const tEl=document.getElementById('sb-topics'); tEl.innerHTML='';
+  db.topics.forEach(t=>{
+    const cnt=db.notes.filter(n=>n.topics.includes(t.id)).length;
+    const d=document.createElement('div'); d.className='sidebar-item'+(cFTopic===t.id?' active':'');
+    d.innerHTML=`<span class="sidebar-dot" style="background:${t.color}"></span>${t.name}<span class="sidebar-count">${cnt}</span>`;
+    d.onclick=()=>setFTopic(t.id); tEl.appendChild(d);
   });
-
-  // People
-  const peopleEl = document.getElementById('sidebar-people');
-  peopleEl.innerHTML = '';
-  db.people.forEach(p => {
-    const count = db.notes.filter(n => n.people.includes(p.id)).length;
-    const div = document.createElement('div');
-    div.className = 'sidebar-item' + (currentFilterPerson === p.id ? ' active' : '');
-    div.innerHTML = `<span class="dot" style="background:${p.color}"></span>${p.name}<span class="sidebar-count">${count}</span>`;
-    div.onclick = () => { setFilterPerson(p.id); };
-    peopleEl.appendChild(div);
+  const pEl=document.getElementById('sb-people'); pEl.innerHTML='';
+  db.people.forEach(p=>{
+    const cnt=db.notes.filter(n=>n.people.includes(p.id)).length;
+    const d=document.createElement('div'); d.className='sidebar-item'+(cFPerson===p.id?' active':'');
+    d.innerHTML=`<span class="sidebar-dot" style="background:${p.color}"></span>${p.name}<span class="sidebar-count">${cnt}</span>`;
+    d.onclick=()=>setFPerson(p.id); pEl.appendChild(d);
   });
+  document.querySelectorAll('[id^="sf-"]').forEach(e=>e.classList.remove('active'));
+  if (cFilter && document.getElementById('sf-'+cFilter)) document.getElementById('sf-'+cFilter).classList.add('active');
 }
+function setFilter(f){cFilter=f;cFTopic=null;cFPerson=null;paraFs=[];updatePPs();renderSidebar();switchView('notes');}
+function setFTopic(id){cFilter=null;cFTopic=id;cFPerson=null;renderSidebar();switchView('notes');}
+function setFPerson(id){cFilter=null;cFTopic=null;cFPerson=id;renderSidebar();switchView('notes');}
+function togglePF(p){const i=paraFs.indexOf(p);if(i>=0)paraFs.splice(i,1);else paraFs.push(p);cFilter='all';cFTopic=null;cFPerson=null;updatePPs();renderNotes();}
+function updatePPs(){document.querySelectorAll('.para-pills .para-pill').forEach(pill=>pill.classList.toggle('active',paraFs.includes(pill.dataset.p)));}
 
-function setFilter(f) {
-  currentFilter = f; currentFilterTopic = null; currentFilterPerson = null;
-  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
-  document.getElementById('filter-' + f).classList.add('active');
-  switchView('notes'); renderNotes(); renderSidebar();
+// NOTES
+function filteredNotes(){
+  const q=(document.getElementById('notes-search')?.value||'').toLowerCase();
+  const now=Date.now();
+  let ns=[...db.notes].sort((a,b)=>b.created-a.created);
+  if(cFilter==='recent') ns=ns.filter(n=>now-n.created<7*86400000);
+  if(cFilter==='untagged') ns=ns.filter(n=>!n.topics.length&&!n.people.length);
+  if(['P','A','R','X'].includes(cFilter)) ns=ns.filter(n=>n.para===cFilter);
+  if(cFTopic) ns=ns.filter(n=>n.topics.includes(cFTopic));
+  if(cFPerson) ns=ns.filter(n=>n.people.includes(cFPerson));
+  if(paraFs.length) ns=ns.filter(n=>paraFs.includes(n.para));
+  if(q) ns=ns.filter(n=>(n.title+n.content).toLowerCase().includes(q));
+  return ns;
 }
-
-function setFilterTopic(id) {
-  currentFilter = null; currentFilterTopic = id; currentFilterPerson = null;
-  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
-  switchView('notes'); renderNotes(); renderSidebar();
-}
-
-function setFilterPerson(id) {
-  currentFilter = null; currentFilterTopic = null; currentFilterPerson = id;
-  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
-  switchView('notes'); renderNotes(); renderSidebar();
-}
-
-// ====== NOTES ======
-function getFilteredNotes() {
-  const search = (document.getElementById('notes-search')?.value || '').toLowerCase();
-  const now = Date.now();
-  let notes = [...db.notes].sort((a,b) => b.created - a.created);
-  if (currentFilter === 'recent') notes = notes.filter(n => now - n.created < 7*86400000);
-  if (currentFilter === 'untagged') notes = notes.filter(n => !n.topics.length && !n.people.length);
-  if (currentFilterTopic) notes = notes.filter(n => n.topics.includes(currentFilterTopic));
-  if (currentFilterPerson) notes = notes.filter(n => n.people.includes(currentFilterPerson));
-  if (search) notes = notes.filter(n =>
-    n.title.toLowerCase().includes(search) ||
-    n.content.toLowerCase().includes(search)
-  );
-  return notes;
-}
-
-function renderNotes() {
-  const grid = document.getElementById('notes-grid');
-  const notes = getFilteredNotes();
-  const sub = document.getElementById('notes-subtitle');
-  sub.textContent = notes.length + ' note' + (notes.length !== 1 ? 's' : '');
-
-  if (!notes.length) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
-      <div class="empty-icon">✦</div>
-      <div class="empty-title">No notes yet</div>
-      <div class="empty-desc">Use the quick capture bar below, or click "New Note" to get started.</div>
-    </div>`;
-    return;
-  }
-
-  grid.innerHTML = '';
-  notes.forEach(n => {
-    const topics = n.topics.map(id => db.topics.find(t => t.id === id)).filter(Boolean);
-    const people = n.people.map(id => db.people.find(p => p.id === id)).filter(Boolean);
-    const card = document.createElement('div');
-    card.className = 'note-card';
-    const topicColor = topics[0]?.color || '#c4622d';
-    card.style.setProperty('--card-accent', topicColor);
-    card.querySelector
-    card.innerHTML = `
-      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${topicColor};border-radius:10px 10px 0 0;"></div>
-      <div class="note-card-title">${n.title || 'Untitled'}</div>
-      <div class="note-card-preview">${n.content}</div>
-      <div class="note-card-meta">
-        ${topics.map(t => `<span class="tag tag-topic">${t.name}</span>`).join('')}
-        ${people.map(p => `<span class="tag tag-person">${p.name}</span>`).join('')}
-        <span class="note-date">${fmtDate(n.created)}</span>
-      </div>
-    `;
-    card.onclick = () => openNote(n.id);
-    grid.appendChild(card);
+function renderNotes(){
+  const grid=document.getElementById('notes-grid');
+  const notes=filteredNotes();
+  document.getElementById('notes-sub').textContent=notes.length+' note'+(notes.length!==1?'s':'');
+  if(!notes.length){grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">✦</div><div class="empty-title">No notes here</div><div class="empty-desc">Use the quick capture bar or ✦ to start.</div></div>`;return;}
+  grid.innerHTML='';
+  notes.forEach(n=>{
+    const tops=n.topics.map(id=>db.topics.find(t=>t.id===id)).filter(Boolean);
+    const peeps=n.people.map(id=>db.people.find(p=>p.id===id)).filter(Boolean);
+    const acc=tops[0]?.color||'#c4622d';
+    const pm=PMETA[n.para];
+    const prev=(n.content||'').replace(/<[^>]+>/g,'');
+    const card=document.createElement('div'); card.className='note-card';
+    card.innerHTML=`<div class="note-card-bar" style="background:${acc}"></div><div class="note-card-title">${n.title||'Untitled'}</div><div class="note-card-preview">${prev}</div><div class="note-card-meta">${pm?`<span class="tag-para" style="background:${pm.color}">${pm.icon} ${pm.label}</span>`:''} ${tops.map(t=>`<span class="tag tag-topic">${t.name}</span>`).join('')} ${peeps.map(p=>`<span class="tag tag-person">${p.name}</span>`).join('')}<span class="note-date">${fmtDate(n.created)}</span></div>`;
+    card.onclick=()=>openNote(n.id); grid.appendChild(card);
   });
 }
-
-function fmtDate(ts) {
-  const d = new Date(ts);
-  const now = new Date();
-  const diff = (now - d) / 86400000;
-  if (diff < 1) return 'Today';
-  if (diff < 2) return 'Yesterday';
-  if (diff < 7) return Math.floor(diff) + 'd ago';
-  return d.toLocaleDateString('en-SG', { day:'numeric', month:'short' });
+function fmtDate(ts){const d=(Date.now()-ts)/86400000;if(d<1)return'Today';if(d<2)return'Yesterday';if(d<7)return Math.floor(d)+'d ago';return new Date(ts).toLocaleDateString('en-SG',{day:'numeric',month:'short'});}
+function quickCapture(){
+  const inp=document.getElementById('quick-input'); const val=inp.value.trim(); if(!val)return;
+  const n={id:uid(),title:val,content:'',html:'',topics:[],people:[],para:'',created:Date.now()};
+  db.notes.unshift(n);save();renderNotes();renderSidebar();inp.value='';openNote(n.id);
 }
 
-function quickCapture() {
-  const inp = document.getElementById('quick-input');
-  const val = inp.value.trim();
-  if (!val) return;
-  const note = { id: uid(), title: val, content: '', topics: [], people: [], created: Date.now() };
-  db.notes.unshift(note);
-  save(); renderNotes(); renderSidebar();
-  inp.value = '';
-  // Open it immediately for full edit
-  openNote(note.id);
+// NOTE MODAL
+function openNewNote(){
+  eNote=null; document.getElementById('nm-title').textContent='New Note';
+  document.getElementById('n-title').value=''; document.getElementById('n-content').innerHTML='';
+  document.getElementById('n-del').style.display='none';
+  sTops=[];sPeeps=[];sPara=''; selPara(''); renderNPickers();
+  document.getElementById('ia-topic').style.display='none';
+  document.getElementById('ia-person').style.display='none';
+  openModal('note-modal'); setTimeout(()=>document.getElementById('n-title').focus(),120);
 }
-
-// ====== NOTE MODAL ======
-function openNewNote() {
-  editingNote = null;
-  document.getElementById('note-modal-title').textContent = 'New Note';
-  document.getElementById('note-title').value = '';
-  document.getElementById('note-content').value = '';
-  document.getElementById('note-delete-btn').style.display = 'none';
-  selectedTopics = []; selectedPeople = [];
-  renderNotePickers();
-  openModal('note-modal');
-  setTimeout(() => document.getElementById('note-title').focus(), 100);
-}
-
-function openNote(id) {
-  const n = db.notes.find(x => x.id === id);
-  if (!n) return;
-  editingNote = id;
-  document.getElementById('note-modal-title').textContent = 'Edit Note';
-  document.getElementById('note-title').value = n.title;
-  document.getElementById('note-content').value = n.content;
-  document.getElementById('note-delete-btn').style.display = '';
-  selectedTopics = [...n.topics];
-  selectedPeople = [...n.people];
-  renderNotePickers();
+function openNote(id){
+  const n=db.notes.find(x=>x.id===id); if(!n)return;
+  eNote=id; document.getElementById('nm-title').textContent='Edit Note';
+  document.getElementById('n-title').value=n.title;
+  document.getElementById('n-content').innerHTML=n.html||n.content||'';
+  document.getElementById('n-del').style.display='';
+  sTops=[...n.topics];sPeeps=[...n.people];sPara=n.para||''; selPara(sPara); renderNPickers();
+  document.getElementById('ia-topic').style.display='none';
+  document.getElementById('ia-person').style.display='none';
   openModal('note-modal');
 }
-
-function renderNotePickers() {
-  const tp = document.getElementById('note-topic-picker');
-  const pp = document.getElementById('note-person-picker');
-  tp.innerHTML = '';
-  pp.innerHTML = '';
-  if (!db.topics.length) tp.innerHTML = '<span style="font-size:0.78rem;color:var(--muted);padding:0.2rem;">No topics yet — add one in the sidebar</span>';
-  db.topics.forEach(t => {
-    const pill = document.createElement('div');
-    pill.className = 'tag-pill ' + (selectedTopics.includes(t.id) ? 'selected-topic' : 'unselected');
-    pill.textContent = t.name;
-    pill.onclick = () => {
-      if (selectedTopics.includes(t.id)) selectedTopics = selectedTopics.filter(x => x !== t.id);
-      else selectedTopics.push(t.id);
-      renderNotePickers();
-    };
+function renderNPickers(){
+  const tp=document.getElementById('n-topics'); tp.innerHTML='';
+  const pp=document.getElementById('n-people'); pp.innerHTML='';
+  if(!db.topics.length) tp.innerHTML='<span style="font-size:0.74rem;color:var(--muted);">No topics — use ＋ new above</span>';
+  db.topics.forEach(t=>{
+    const pill=document.createElement('div'); pill.className='tag-pill '+(sTops.includes(t.id)?'sel-topic':'unsel');
+    pill.textContent=t.name; pill.onclick=()=>{sTops.includes(t.id)?sTops=sTops.filter(x=>x!==t.id):sTops.push(t.id);renderNPickers();};
     tp.appendChild(pill);
   });
-  if (!db.people.length) pp.innerHTML = '<span style="font-size:0.78rem;color:var(--muted);padding:0.2rem;">No people yet — add one in the sidebar</span>';
-  db.people.forEach(p => {
-    const pill = document.createElement('div');
-    pill.className = 'tag-pill ' + (selectedPeople.includes(p.id) ? 'selected-person' : 'unselected');
-    pill.textContent = p.name;
-    pill.onclick = () => {
-      if (selectedPeople.includes(p.id)) selectedPeople = selectedPeople.filter(x => x !== p.id);
-      else selectedPeople.push(p.id);
-      renderNotePickers();
-    };
+  if(!db.people.length) pp.innerHTML='<span style="font-size:0.74rem;color:var(--muted);">No people — use ＋ new above</span>';
+  db.people.forEach(p=>{
+    const pill=document.createElement('div'); pill.className='tag-pill '+(sPeeps.includes(p.id)?'sel-person':'unsel');
+    pill.textContent=p.name; pill.onclick=()=>{sPeeps.includes(p.id)?sPeeps=sPeeps.filter(x=>x!==p.id):sPeeps.push(p.id);renderNPickers();};
     pp.appendChild(pill);
   });
 }
-
-function saveNote() {
-  const title = document.getElementById('note-title').value.trim();
-  const content = document.getElementById('note-content').value.trim();
-  if (!title && !content) { closeModal('note-modal'); return; }
-  if (editingNote) {
-    const n = db.notes.find(x => x.id === editingNote);
-    if (n) { n.title = title || 'Untitled'; n.content = content; n.topics = selectedTopics; n.people = selectedPeople; }
-  } else {
-    db.notes.unshift({ id: uid(), title: title || 'Untitled', content, topics: selectedTopics, people: selectedPeople, created: Date.now() });
-  }
-  save(); renderNotes(); renderSidebar(); closeModal('note-modal');
+function selPara(p){
+  sPara=p;
+  document.querySelectorAll('#n-para-pick .para-pill').forEach(el=>{
+    const active=el.dataset.p===p;
+    el.classList.toggle('active',active);
+    if(active&&p){el.style.background=PMETA[p]?.color||'#8a8070';el.style.color='white';}
+    else{el.style.background='';el.style.color='';}
+  });
+}
+function toggleIA(type){const row=document.getElementById('ia-'+type);row.style.display=row.style.display==='none'?'flex':'none';}
+function iaAddTopic(){
+  const name=document.getElementById('ia-topic-name').value.trim();
+  const color=document.getElementById('ia-topic-color').value;
+  if(!name)return;
+  const t={id:uid(),name,desc:'',color};db.topics.push(t);sTops.push(t.id);
+  save();renderNPickers();renderSidebar();
+  document.getElementById('ia-topic-name').value='';document.getElementById('ia-topic').style.display='none';
+}
+function iaAddPerson(){
+  const name=document.getElementById('ia-person-name').value.trim();
+  const org=document.getElementById('ia-person-org').value.trim();
+  if(!name)return;
+  const p={id:uid(),name,org,role:'',notes:'',color:COLORS[db.people.length%COLORS.length]};
+  db.people.push(p);sPeeps.push(p.id);
+  save();renderNPickers();renderSidebar();
+  document.getElementById('ia-person-name').value='';document.getElementById('ia-person-org').value='';document.getElementById('ia-person').style.display='none';
+}
+function saveNote(){
+  const title=document.getElementById('n-title').value.trim();
+  const el=document.getElementById('n-content');
+  const html=el.innerHTML.trim(); const content=el.innerText.trim();
+  if(!title&&!content){closeModal('note-modal');return;}
+  if(eNote){const n=db.notes.find(x=>x.id===eNote);if(n){n.title=title||'Untitled';n.content=content;n.html=html;n.topics=sTops;n.people=sPeeps;n.para=sPara;}}
+  else{db.notes.unshift({id:uid(),title:title||'Untitled',content,html,topics:sTops,people:sPeeps,para:sPara,created:Date.now()});}
+  save();renderNotes();renderSidebar();renderPara();closeModal('note-modal');
+}
+function deleteNote(){
+  if(!eNote)return;db.notes=db.notes.filter(n=>n.id!==eNote);
+  save();renderNotes();renderSidebar();renderPara();closeModal('note-modal');
 }
 
-function deleteCurrentNote() {
-  if (!editingNote) return;
-  db.notes = db.notes.filter(n => n.id !== editingNote);
-  save(); renderNotes(); renderSidebar(); closeModal('note-modal');
+// HIGHLIGHT
+function applyHL(cls){
+  const sel=window.getSelection(); if(!sel||sel.isCollapsed)return;
+  const range=sel.getRangeAt(0);
+  const editor=document.getElementById('n-content'); if(!editor.contains(range.commonAncestorContainer))return;
+  const mark=document.createElement('mark'); mark.className=cls;
+  try{range.surroundContents(mark);}catch(e){const frag=range.extractContents();mark.appendChild(frag);range.insertNode(mark);}
+  sel.removeAllRanges();
 }
-
-// ====== PEOPLE ======
-function renderPeople() {
-  const grid = document.getElementById('people-grid');
-  const search = (document.getElementById('people-search')?.value || '').toLowerCase();
-  let people = db.people.filter(p =>
-    !search || p.name.toLowerCase().includes(search) || (p.org||'').toLowerCase().includes(search)
-  );
-
-  if (!people.length) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
-      <div class="empty-icon">◯</div>
-      <div class="empty-title">No people yet</div>
-      <div class="empty-desc">Add people to tag them in notes and build your network.</div>
-    </div>`;
+function clearHL(){
+  const sel=window.getSelection();
+  const editor=document.getElementById('n-content');
+  if(!sel||sel.isCollapsed){
+    editor.querySelectorAll('mark.hl1,mark.hl2').forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);});
     return;
   }
+  editor.querySelectorAll('mark.hl1,mark.hl2').forEach(m=>{if(sel.containsNode(m,true)){const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);}});
+  sel.removeAllRanges();
+}
 
-  grid.innerHTML = '';
-  people.forEach(p => {
-    const noteCount = db.notes.filter(n => n.people.includes(p.id)).length;
-    const topicIds = [...new Set(db.notes.filter(n => n.people.includes(p.id)).flatMap(n => n.topics))];
-    const card = document.createElement('div');
-    card.className = 'person-card';
-    card.innerHTML = `
-      <div class="person-avatar" style="background:${p.color}">${initials(p.name)}</div>
-      <div class="person-name">${p.name}</div>
-      <div class="person-org">${[p.role, p.org].filter(Boolean).join(' · ')}</div>
-      <div class="person-stats">
-        <div><span>${noteCount}</span> notes</div>
-        <div><span>${topicIds.length}</span> topics</div>
-      </div>
-    `;
-    card.onclick = () => openPersonDetail(p.id);
+// PEOPLE
+function renderPeople(){
+  const grid=document.getElementById('people-grid');
+  const q=(document.getElementById('people-search')?.value||'').toLowerCase();
+  const people=db.people.filter(p=>!q||(p.name+p.org).toLowerCase().includes(q));
+  if(!people.length){grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">◯</div><div class="empty-title">No people yet</div><div class="empty-desc">Add people to tag them in notes.</div></div>`;return;}
+  grid.innerHTML='';
+  people.forEach(p=>{
+    const nc=db.notes.filter(n=>n.people.includes(p.id)).length;
+    const tc=new Set(db.notes.filter(n=>n.people.includes(p.id)).flatMap(n=>n.topics)).size;
+    const card=document.createElement('div');card.className='person-card';
+    card.innerHTML=`<div class="person-avatar" style="background:${p.color}">${initials(p.name)}</div><div class="person-name">${p.name}</div><div class="person-org">${[p.role,p.org].filter(Boolean).join(' · ')}</div><div class="person-stats"><div><span>${nc}</span> notes</div><div><span>${tc}</span> topics</div></div>`;
+    card.onclick=()=>openPD(p.id);grid.appendChild(card);
+  });
+}
+function initials(n){return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();}
+function openPD(id){
+  const p=db.people.find(x=>x.id===id);if(!p)return;
+  pdPid=id;
+  document.getElementById('pd-av').textContent=initials(p.name);document.getElementById('pd-av').style.background=p.color;
+  document.getElementById('pd-name').textContent=p.name;document.getElementById('pd-sub').textContent=[p.role,p.org].filter(Boolean).join(' · ');
+  document.getElementById('pd-bio').textContent=p.notes||'';
+  const notes=db.notes.filter(n=>n.people.includes(id)).sort((a,b)=>b.created-a.created);
+  const cont=document.getElementById('pd-notes');cont.innerHTML='';
+  if(!notes.length){cont.innerHTML='<div style="font-size:0.8rem;color:var(--muted);">No notes yet.</div>';return;}
+  notes.forEach(n=>{
+    const d=document.createElement('div');d.className='pd-note-item';
+    d.innerHTML=`<div class="pd-note-title">${n.title}</div><div class="pd-note-date">${fmtDate(n.created)}</div>`;
+    d.onclick=()=>{closeModal('pd-modal');openNote(n.id);};cont.appendChild(d);
+  });
+  openModal('pd-modal');
+}
+function editPersonFromDetail(){closeModal('pd-modal');openEditPerson(pdPid);}
+
+// PERSON MODAL
+function openAddPerson(){
+  ePerson=null;document.getElementById('pm-title').textContent='Add Person';
+  ['p-name','p-org','p-role','p-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-del').style.display='none';
+  sPC=COLORS[0];renderColorRow('p-colors',sPC,c=>{sPC=c;});
+  openModal('person-modal');
+}
+function openEditPerson(id){
+  const p=db.people.find(x=>x.id===id);if(!p)return;
+  ePerson=id;document.getElementById('pm-title').textContent='Edit Person';
+  document.getElementById('p-name').value=p.name;document.getElementById('p-org').value=p.org||'';
+  document.getElementById('p-role').value=p.role||'';document.getElementById('p-notes').value=p.notes||'';
+  document.getElementById('p-del').style.display='';
+  sPC=p.color;renderColorRow('p-colors',sPC,c=>{sPC=c;});
+  openModal('person-modal');
+}
+function savePerson(){
+  const name=document.getElementById('p-name').value.trim();if(!name)return;
+  const data={name,org:document.getElementById('p-org').value.trim(),role:document.getElementById('p-role').value.trim(),notes:document.getElementById('p-notes').value.trim(),color:sPC};
+  if(ePerson){const p=db.people.find(x=>x.id===ePerson);if(p)Object.assign(p,data);}
+  else{db.people.push({id:uid(),...data});}
+  save();renderPeople();renderSidebar();closeModal('person-modal');
+}
+function deletePerson(){
+  if(!ePerson)return;db.people=db.people.filter(p=>p.id!==ePerson);
+  db.notes.forEach(n=>{n.people=n.people.filter(id=>id!==ePerson);});
+  save();renderPeople();renderSidebar();closeModal('person-modal');
+}
+
+// TOPICS
+function renderTopics(){
+  const grid=document.getElementById('topics-grid');
+  if(!db.topics.length){grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">◎</div><div class="empty-title">No topics yet</div><div class="empty-desc">Create topics to organise your notes.</div></div>`;return;}
+  grid.innerHTML='';
+  db.topics.forEach(t=>{
+    const nc=db.notes.filter(n=>n.topics.includes(t.id)).length;
+    const pc=new Set(db.notes.filter(n=>n.topics.includes(t.id)).flatMap(n=>n.people)).size;
+    const card=document.createElement('div');card.className='topic-card';
+    card.innerHTML=`<div style="position:absolute;top:0;left:0;right:0;height:3px;background:${t.color};border-radius:10px 10px 0 0;"></div><div style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.55rem;"><div style="width:26px;height:26px;border-radius:7px;background:${t.color}22;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><div style="width:9px;height:9px;border-radius:50%;background:${t.color};"></div></div><div><div style="font-family:'Playfair Display',serif;font-size:0.92rem;font-weight:600;">${t.name}</div>${t.desc?`<div style="font-size:0.72rem;color:var(--muted);">${t.desc}</div>`:''}</div></div><div style="display:flex;gap:0.9rem;font-size:0.73rem;color:var(--muted);"><div><strong style="color:var(--ink)">${nc}</strong> notes</div><div><strong style="color:var(--ink)">${pc}</strong> people</div></div>`;
+    card.onclick=()=>openEditTopic(t.id);grid.appendChild(card);
+  });
+}
+function openAddTopic(){
+  eTopic=null;document.getElementById('tm-title').textContent='Add Topic';
+  document.getElementById('t-name').value='';document.getElementById('t-desc').value='';
+  document.getElementById('t-del').style.display='none';
+  sTC=COLORS[0];renderColorRow('t-colors',sTC,c=>{sTC=c;});
+  openModal('topic-modal');
+}
+function openEditTopic(id){
+  const t=db.topics.find(x=>x.id===id);if(!t)return;
+  eTopic=id;document.getElementById('tm-title').textContent='Edit Topic';
+  document.getElementById('t-name').value=t.name;document.getElementById('t-desc').value=t.desc||'';
+  document.getElementById('t-del').style.display='';
+  sTC=t.color;renderColorRow('t-colors',sTC,c=>{sTC=c;});
+  openModal('topic-modal');
+}
+function saveTopic(){
+  const name=document.getElementById('t-name').value.trim();if(!name)return;
+  const data={name,desc:document.getElementById('t-desc').value.trim(),color:sTC};
+  if(eTopic){const t=db.topics.find(x=>x.id===eTopic);if(t)Object.assign(t,data);}
+  else{db.topics.push({id:uid(),...data});}
+  save();renderTopics();renderSidebar();populateMMSel();closeModal('topic-modal');
+}
+function deleteTopic(){
+  if(!eTopic)return;db.topics=db.topics.filter(t=>t.id!==eTopic);
+  db.notes.forEach(n=>{n.topics=n.topics.filter(id=>id!==eTopic);});
+  save();renderTopics();renderSidebar();populateMMSel();closeModal('topic-modal');
+}
+
+// PARA VIEW
+function renderPara(){
+  const grid=document.getElementById('para-grid');grid.innerHTML='';
+  const descs={P:'Active, goal with a deadline',A:'Ongoing responsibilities',R:'Reference & future use',X:'Inactive or completed'};
+  ['P','A','R','X'].forEach(p=>{
+    const meta=PMETA[p];
+    const notes=db.notes.filter(n=>n.para===p).sort((a,b)=>b.created-a.created);
+    const card=document.createElement('div');card.className='para-section-card';
+    card.innerHTML=`<div class="para-section-hdr" style="background:${meta.color}18;border-bottom:1px solid ${meta.color}30;"><div style="width:26px;height:26px;border-radius:7px;background:${meta.color};display:flex;align-items:center;justify-content:center;color:white;font-size:0.82rem;flex-shrink:0;">${meta.icon}</div><div><div class="para-section-title">${meta.label}s</div><div class="para-section-desc">${descs[p]}</div></div><div style="margin-left:auto;font-family:'DM Mono',monospace;font-size:0.7rem;color:${meta.color};font-weight:600;">${notes.length}</div></div><div id="plist-${p}"></div>`;
     grid.appendChild(card);
+    const list=card.querySelector('#plist-'+p);
+    if(!notes.length){list.innerHTML=`<div class="para-empty">No ${meta.label.toLowerCase()}s yet</div>`;}
+    else{
+      notes.slice(0,6).forEach(n=>{
+        const row=document.createElement('div');row.className='para-note-row';
+        row.innerHTML=`<div style="width:5px;height:5px;border-radius:50%;background:${meta.color};flex-shrink:0;"></div><div style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${n.title}</div><div style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);flex-shrink:0;">${fmtDate(n.created)}</div>`;
+        row.onclick=()=>openNote(n.id);list.appendChild(row);
+      });
+      if(notes.length>6){const m=document.createElement('div');m.className='para-empty';m.style.cursor='pointer';m.textContent=`+ ${notes.length-6} more`;m.onclick=()=>setFilter(p);list.appendChild(m);}
+    }
   });
 }
 
-function initials(name) {
-  return name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
-}
-
-function openPersonDetail(id) {
-  const p = db.people.find(x => x.id === id);
-  if (!p) return;
-  personDetailId = id;
-  document.getElementById('pd-name').textContent = p.name;
-  document.getElementById('pd-avatar').textContent = initials(p.name);
-  document.getElementById('pd-avatar').style.background = p.color;
-  document.getElementById('pd-org').textContent = p.org || '';
-  document.getElementById('pd-role').textContent = p.role || '';
-  document.getElementById('pd-bio').textContent = p.notes || '';
-  const notes = db.notes.filter(n => n.people.includes(id)).sort((a,b) => b.created - a.created);
-  const container = document.getElementById('pd-notes');
-  if (!notes.length) {
-    container.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">No notes yet — tag this person in a note.</div>';
-  } else {
-    container.innerHTML = '';
-    notes.forEach(n => {
-      const div = document.createElement('div');
-      div.className = 'person-note-item';
-      div.innerHTML = `<div class="person-note-item-title">${n.title}</div><div class="person-note-item-date">${fmtDate(n.created)}</div>`;
-      div.onclick = () => { closeModal('person-detail-modal'); openNote(n.id); };
-      container.appendChild(div);
-    });
-  }
-  openModal('person-detail-modal');
-}
-
-function editPersonFromDetail() {
-  closeModal('person-detail-modal');
-  openEditPerson(personDetailId);
-}
-
-// ====== PERSON MODAL ======
-const COLORS_ROW = AVATAR_COLORS;
-function openAddPerson() {
-  editingPerson = null;
-  document.getElementById('person-modal-title').textContent = 'Add Person';
-  document.getElementById('person-name').value = '';
-  document.getElementById('person-org').value = '';
-  document.getElementById('person-role').value = '';
-  document.getElementById('person-notes').value = '';
-  document.getElementById('person-delete-btn').style.display = 'none';
-  selectedPersonColor = COLORS_ROW[0];
-  renderColorRow('person-color-row', COLORS_ROW, selectedPersonColor, c => { selectedPersonColor = c; renderColorRow('person-color-row', COLORS_ROW, c, null); });
-  openModal('person-modal');
-}
-
-function openEditPerson(id) {
-  const p = db.people.find(x => x.id === id);
-  if (!p) return;
-  editingPerson = id;
-  document.getElementById('person-modal-title').textContent = 'Edit Person';
-  document.getElementById('person-name').value = p.name;
-  document.getElementById('person-org').value = p.org || '';
-  document.getElementById('person-role').value = p.role || '';
-  document.getElementById('person-notes').value = p.notes || '';
-  document.getElementById('person-delete-btn').style.display = '';
-  selectedPersonColor = p.color;
-  renderColorRow('person-color-row', COLORS_ROW, selectedPersonColor, c => { selectedPersonColor = c; renderColorRow('person-color-row', COLORS_ROW, c, null); });
-  openModal('person-modal');
-}
-
-function savePerson() {
-  const name = document.getElementById('person-name').value.trim();
-  if (!name) return;
-  const data = {
-    name, org: document.getElementById('person-org').value.trim(),
-    role: document.getElementById('person-role').value.trim(),
-    notes: document.getElementById('person-notes').value.trim(),
-    color: selectedPersonColor
-  };
-  if (editingPerson) {
-    const p = db.people.find(x => x.id === editingPerson);
-    if (p) Object.assign(p, data);
-  } else {
-    db.people.push({ id: uid(), ...data });
-  }
-  save(); renderPeople(); renderSidebar(); renderTopics(); closeModal('person-modal');
-}
-
-function deleteCurrentPerson() {
-  if (!editingPerson) return;
-  db.people = db.people.filter(p => p.id !== editingPerson);
-  db.notes.forEach(n => { n.people = n.people.filter(id => id !== editingPerson); });
-  save(); renderPeople(); renderSidebar(); closeModal('person-modal');
-}
-
-// ====== TOPICS ======
-function renderTopics() {
-  const grid = document.getElementById('topics-grid');
-  if (!db.topics.length) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
-      <div class="empty-icon">◎</div>
-      <div class="empty-title">No topics yet</div>
-      <div class="empty-desc">Create topics to organise your notes and build your mental map.</div>
-    </div>`;
-    return;
-  }
-  grid.innerHTML = '';
-  db.topics.forEach(t => {
-    const noteCount = db.notes.filter(n => n.topics.includes(t.id)).length;
-    const peopleIds = [...new Set(db.notes.filter(n => n.topics.includes(t.id)).flatMap(n => n.people))];
-    const card = document.createElement('div');
-    card.className = 'note-card';
-    card.style.cursor = 'pointer';
-    card.innerHTML = `
-      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${t.color};border-radius:10px 10px 0 0;"></div>
-      <div style="display:flex;align-items:center;gap:0.7rem;margin-bottom:0.6rem;">
-        <div style="width:32px;height:32px;border-radius:8px;background:${t.color}20;display:flex;align-items:center;justify-content:center;">
-          <div style="width:12px;height:12px;border-radius:50%;background:${t.color};"></div>
-        </div>
-        <div>
-          <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:600;">${t.name}</div>
-          ${t.desc ? `<div style="font-size:0.75rem;color:var(--muted);">${t.desc}</div>` : ''}
-        </div>
-      </div>
-      <div style="display:flex;gap:1.2rem;font-size:0.78rem;color:var(--muted);">
-        <div><strong style="color:var(--ink)">${noteCount}</strong> notes</div>
-        <div><strong style="color:var(--ink)">${peopleIds.length}</strong> people</div>
-      </div>
-    `;
-    card.onclick = () => openEditTopic(t.id);
-    grid.appendChild(card);
-  });
-}
-
-function openAddTopic() {
-  editingTopic = null;
-  document.getElementById('topic-modal-title').textContent = 'Add Topic';
-  document.getElementById('topic-name').value = '';
-  document.getElementById('topic-desc').value = '';
-  document.getElementById('topic-delete-btn').style.display = 'none';
-  selectedTopicColor = TOPIC_COLORS[0];
-  renderColorRow('topic-color-row', TOPIC_COLORS, selectedTopicColor, c => { selectedTopicColor = c; renderColorRow('topic-color-row', TOPIC_COLORS, c, null); });
-  openModal('topic-modal');
-}
-
-function openEditTopic(id) {
-  const t = db.topics.find(x => x.id === id);
-  if (!t) return;
-  editingTopic = id;
-  document.getElementById('topic-modal-title').textContent = 'Edit Topic';
-  document.getElementById('topic-name').value = t.name;
-  document.getElementById('topic-desc').value = t.desc || '';
-  document.getElementById('topic-delete-btn').style.display = '';
-  selectedTopicColor = t.color;
-  renderColorRow('topic-color-row', TOPIC_COLORS, selectedTopicColor, c => { selectedTopicColor = c; renderColorRow('topic-color-row', TOPIC_COLORS, c, null); });
-  openModal('topic-modal');
-}
-
-function saveTopic() {
-  const name = document.getElementById('topic-name').value.trim();
-  if (!name) return;
-  const data = { name, desc: document.getElementById('topic-desc').value.trim(), color: selectedTopicColor };
-  if (editingTopic) {
-    const t = db.topics.find(x => x.id === editingTopic);
-    if (t) Object.assign(t, data);
-  } else {
-    db.topics.push({ id: uid(), ...data });
-  }
-  save(); renderTopics(); renderSidebar(); closeModal('topic-modal');
-  // Update mind map root select
-  populateMapSelect();
-}
-
-function deleteCurrentTopic() {
-  if (!editingTopic) return;
-  db.topics = db.topics.filter(t => t.id !== editingTopic);
-  db.notes.forEach(n => { n.topics = n.topics.filter(id => id !== editingTopic); });
-  save(); renderTopics(); renderSidebar(); closeModal('topic-modal');
-  populateMapSelect();
-}
-
-// ====== COLOR ROW ======
-function renderColorRow(containerId, colors, selected, onSelect) {
-  const row = document.getElementById(containerId);
-  row.innerHTML = '';
-  colors.forEach(c => {
-    const dot = document.createElement('div');
-    dot.className = 'color-dot' + (c === selected ? ' selected' : '');
-    dot.style.background = c;
-    dot.onclick = () => {
-      if (onSelect) onSelect(c);
-      else {
-        // default: just update selected state
-        row.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
-        dot.classList.add('selected');
-      }
-    };
+// COLOR ROW
+function renderColorRow(id, selected, onChange){
+  const row=document.getElementById(id);row.innerHTML='';
+  COLORS.forEach(c=>{
+    const dot=document.createElement('div');dot.className='color-dot'+(c===selected?' selected':'');
+    dot.style.background=c;
+    dot.onclick=()=>{if(onChange)onChange(c);row.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('selected'));dot.classList.add('selected');};
     row.appendChild(dot);
   });
 }
 
-// ====== MODAL HELPERS ======
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+// MODAL HELPERS
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);});});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-overlay.open').forEach(m=>closeModal(m.id));});
 
-document.querySelectorAll('.modal-overlay').forEach(m => {
-  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
-});
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));
-});
-
-// ====== MIND MAP ======
-function populateMapSelect() {
-  const sel = document.getElementById('map-root-select');
-  sel.innerHTML = '<option value="all">All Topics</option>';
-  db.topics.forEach(t => {
-    const opt = document.createElement('option');
-    opt.value = t.id; opt.textContent = t.name;
-    sel.appendChild(opt);
-  });
+// MIND MAP
+function populateMMSel(){
+  const sel=document.getElementById('mm-sel');sel.innerHTML='<option value="all">All Topics</option>';
+  db.topics.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.appendChild(o);});
 }
-
-function drawMindMap() {
-  const canvas = document.getElementById('mindmap-canvas');
-  const wrapper = canvas.parentElement;
-  canvas.width = wrapper.clientWidth;
-  canvas.height = wrapper.clientHeight;
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const rootSel = document.getElementById('map-root-select')?.value || 'all';
-  const cx = canvas.width / 2, cy = canvas.height / 2;
-
-  // Build tree structure
-  mapNodes = []; mapEdges = [];
-
-  let topics = rootSel === 'all' ? db.topics : db.topics.filter(t => t.id === rootSel);
-
-  // Root node
-  const root = { id: 'root', label: rootSel === 'all' ? 'Second Brain' : (topics[0]?.name || ''), x: cx, y: cy, r: 36, color: '#1a1a2e', type: 'root' };
-  mapNodes.push(root);
-
-  if (!topics.length) {
-    // Draw empty state
-    ctx.save();
-    ctx.translate(mapOffX, mapOffY);
-    ctx.scale(mapScale, mapScale);
-    drawNode(ctx, root);
-    ctx.restore();
-    return;
-  }
-
-  const topicAngleStep = (2 * Math.PI) / topics.length;
-  const topicRadius = Math.min(180, Math.min(canvas.width, canvas.height) * 0.28);
-
-  topics.forEach((t, ti) => {
-    const angle = ti * topicAngleStep - Math.PI / 2;
-    const tx = cx + Math.cos(angle) * topicRadius;
-    const ty = cy + Math.sin(angle) * topicRadius;
-    const tNode = { id: t.id, label: t.name, x: tx, y: ty, r: 26, color: t.color, type: 'topic' };
-    mapNodes.push(tNode);
-    mapEdges.push({ from: root, to: tNode, color: t.color + '60' });
-
-    // Notes for this topic
-    const notes = db.notes.filter(n => n.topics.includes(t.id));
-    const people = [...new Set(db.notes.filter(n => n.topics.includes(t.id)).flatMap(n => n.people))]
-      .map(id => db.people.find(p => p.id === id)).filter(Boolean);
-
-    const children = [];
-    notes.slice(0, 4).forEach(n => children.push({ label: n.title.length > 18 ? n.title.slice(0,16)+'…' : n.title, color: '#c4622d', type: 'note', r: 16 }));
-    people.slice(0, 3).forEach(p => children.push({ label: p.name.split(' ')[0], color: p.color, type: 'person', r: 18 }));
-
-    const childAngleSpread = Math.PI * 0.7;
-    const childAngleStart = angle - childAngleSpread / 2;
-    const childRadius = 100;
-
-    children.forEach((ch, ci) => {
-      const cAngle = children.length === 1 ? angle : childAngleStart + (ci / (children.length - 1)) * childAngleSpread;
-      const cx2 = tx + Math.cos(cAngle) * childRadius;
-      const cy2 = ty + Math.sin(cAngle) * childRadius;
-      const cNode = { id: uid(), label: ch.label, x: cx2, y: cy2, r: ch.r, color: ch.color, type: ch.type };
-      mapNodes.push(cNode);
-      mapEdges.push({ from: tNode, to: cNode, color: ch.color + '50' });
+function drawMap(){
+  const canvas=document.getElementById('mm-canvas');
+  const wrap=canvas.parentElement;
+  canvas.width=wrap.clientWidth;canvas.height=wrap.clientHeight;
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+  const cx=canvas.width/2,cy=canvas.height/2;
+  const rootSel=document.getElementById('mm-sel')?.value||'all';
+  const topics=rootSel==='all'?db.topics:db.topics.filter(t=>t.id===rootSel);
+  ctx.save();ctx.translate(cx+mmOX,cy+mmOY);ctx.scale(mmScale,mmScale);ctx.translate(-cx,-cy);
+  const nodes=[],edges=[];
+  const root={x:cx,y:cy,r:32,label:rootSel==='all'?'Second Brain':(topics[0]?.name||''),color:'#1a1a2e',type:'root'};
+  nodes.push(root);
+  if(topics.length){
+    const step=(2*Math.PI)/topics.length;
+    const tr=Math.min(155,Math.min(canvas.width,canvas.height)*0.25);
+    topics.forEach((t,ti)=>{
+      const angle=ti*step-Math.PI/2;
+      const tx=cx+Math.cos(angle)*tr,ty=cy+Math.sin(angle)*tr;
+      const tNode={x:tx,y:ty,r:23,label:t.name,color:t.color,type:'topic'};
+      nodes.push(tNode);edges.push({from:root,to:tNode,color:t.color+'55'});
+      const notes=db.notes.filter(n=>n.topics.includes(t.id));
+      const people=[...new Set(db.notes.filter(n=>n.topics.includes(t.id)).flatMap(n=>n.people))].map(id=>db.people.find(p=>p.id===id)).filter(Boolean);
+      const children=[];
+      notes.slice(0,4).forEach(n=>children.push({label:n.title.length>15?n.title.slice(0,13)+'…':n.title,color:'#c4622d',r:13}));
+      people.slice(0,3).forEach(p=>children.push({label:p.name.split(' ')[0],color:p.color,r:15}));
+      const spread=Math.PI*0.65,cStart=angle-spread/2,cr=85;
+      children.forEach((ch,ci)=>{
+        const ca=children.length===1?angle:cStart+(ci/(children.length-1))*spread;
+        const cNode={x:tx+Math.cos(ca)*cr,y:ty+Math.sin(ca)*cr,r:ch.r,label:ch.label,color:ch.color,type:'child'};
+        nodes.push(cNode);edges.push({from:tNode,to:cNode,color:ch.color+'44'});
+      });
     });
+  }
+  edges.forEach(e=>{ctx.beginPath();ctx.moveTo(e.from.x,e.from.y);const mx=(e.from.x+e.to.x)/2,my=(e.from.y+e.to.y)/2;ctx.quadraticCurveTo(mx,my,e.to.x,e.to.y);ctx.strokeStyle=e.color;ctx.lineWidth=1.5;ctx.stroke();});
+  nodes.forEach(n=>{
+    ctx.shadowColor=n.color+'44';ctx.shadowBlur=7;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle=n.type==='root'?'#1a1a2e':(n.color+'ee');ctx.fill();ctx.shadowBlur=0;
+    if(n.type!=='root'){ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=1.5;ctx.stroke();}
+    ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font=n.type==='root'?'bold 10px DM Sans,sans-serif':n.type==='topic'?'600 9px DM Sans,sans-serif':'8px DM Sans,sans-serif';
+    const words=n.label.split(' ');
+    if(words.length<=1||n.r<16){ctx.fillText(n.label,n.x,n.y);}
+    else{const l1=words.slice(0,Math.ceil(words.length/2)).join(' '),l2=words.slice(Math.ceil(words.length/2)).join(' ');ctx.fillText(l1,n.x,n.y-5);ctx.fillText(l2,n.x,n.y+6);}
   });
-
-  // Draw
-  ctx.save();
-  ctx.translate(cx + mapOffX, cy + mapOffY);
-  ctx.scale(mapScale, mapScale);
-  ctx.translate(-cx, -cy);
-
-  // Edges
-  mapEdges.forEach(e => {
-    ctx.beginPath();
-    ctx.moveTo(e.from.x, e.from.y);
-
-    // Curved bezier
-    const mx = (e.from.x + e.to.x) / 2;
-    const my = (e.from.y + e.to.y) / 2;
-    ctx.quadraticCurveTo(mx, my, e.to.x, e.to.y);
-    ctx.strokeStyle = e.color;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  });
-
-  // Nodes
-  mapNodes.forEach(n => drawNode(ctx, n));
-
   ctx.restore();
 }
+const mmC=()=>document.getElementById('mm-canvas');
+mmC().addEventListener('mousedown',e=>{mmDrag=true;mmDS={x:e.clientX-mmOX,y:e.clientY-mmOY};});
+document.addEventListener('mousemove',e=>{if(!mmDrag)return;mmOX=e.clientX-mmDS.x;mmOY=e.clientY-mmDS.y;drawMap();});
+document.addEventListener('mouseup',()=>{mmDrag=false;});
+mmC().addEventListener('wheel',e=>{e.preventDefault();mmZoom(e.deltaY<0?1.1:0.9);},{passive:false});
+mmC().addEventListener('touchstart',e=>{if(e.touches.length===1){mmDrag=true;mmDS={x:e.touches[0].clientX-mmOX,y:e.touches[0].clientY-mmOY};}},{passive:true});
+mmC().addEventListener('touchmove',e=>{if(!mmDrag||e.touches.length!==1)return;mmOX=e.touches[0].clientX-mmDS.x;mmOY=e.touches[0].clientY-mmDS.y;drawMap();},{passive:true});
+mmC().addEventListener('touchend',()=>{mmDrag=false;});
+function mmZoom(f){mmScale=Math.max(0.25,Math.min(3,mmScale*f));drawMap();}
+function mmReset(){mmScale=1;mmOX=0;mmOY=0;drawMap();}
+window.addEventListener('resize',()=>{if(document.getElementById('view-mindmap').classList.contains('active'))drawMap();});
 
-function drawNode(ctx, n) {
-  // Shadow
-  ctx.shadowColor = n.color + '40';
-  ctx.shadowBlur = 10;
-
-  ctx.beginPath();
-  ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-  ctx.fillStyle = n.type === 'root' ? '#1a1a2e' : (n.color + 'dd');
-  ctx.fill();
-  ctx.shadowBlur = 0;
-
-  if (n.type !== 'root') {
-    ctx.beginPath();
-    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-    ctx.strokeStyle = 'white';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  }
-
-  // Label
-  ctx.fillStyle = 'white';
-  ctx.font = n.type === 'root'
-    ? 'bold 11px DM Sans, sans-serif'
-    : n.type === 'topic'
-    ? '600 10px DM Sans, sans-serif'
-    : '9px DM Sans, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  // Wrap label
-  const words = n.label.split(' ');
-  if (words.length === 1 || n.r < 20) {
-    ctx.fillText(n.label, n.x, n.y);
-  } else {
-    const line1 = words.slice(0, Math.ceil(words.length/2)).join(' ');
-    const line2 = words.slice(Math.ceil(words.length/2)).join(' ');
-    ctx.fillText(line1, n.x, n.y - 5);
-    ctx.fillText(line2, n.x, n.y + 6);
-  }
-}
-
-function mapZoom(factor) { mapScale = Math.max(0.3, Math.min(3, mapScale * factor)); drawMindMap(); }
-function resetMap() { mapScale = 1; mapOffX = 0; mapOffY = 0; drawMindMap(); }
-
-// Map drag
-const mc = () => document.getElementById('mindmap-canvas');
-mc().addEventListener('mousedown', e => { mapDragging = true; mapDragStart = { x: e.clientX - mapOffX, y: e.clientY - mapOffY }; });
-document.addEventListener('mousemove', e => {
-  if (!mapDragging) return;
-  mapOffX = e.clientX - mapDragStart.x;
-  mapOffY = e.clientY - mapDragStart.y;
-  drawMindMap();
-});
-document.addEventListener('mouseup', () => { mapDragging = false; });
-mc().addEventListener('wheel', e => {
-  e.preventDefault();
-  mapZoom(e.deltaY < 0 ? 1.1 : 0.9);
-}, { passive: false });
-
-window.addEventListener('resize', () => { if (document.getElementById('view-mindmap').classList.contains('active')) drawMindMap(); });
-
-// ====== INIT ======
-load();
-renderNotes();
-renderPeople();
-renderTopics();
-renderSidebar();
-populateMapSelect();
+// INIT
+load();renderNotes();renderPeople();renderTopics();renderPara();renderSidebar();populateMMSel();
 </script>
 </body>
 </html>
