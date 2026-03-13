@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Second Brain</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --accent: #c4622d;
+    --accent-light: #e8845a;
+    --muted: #8a8070;
+    --line: #d4cec4;
+    --green: #4a7c59;
+    --blue: #3d6b8e;
+    --purple: #6b4c8e;
+    --gold: #b8860b;
+    --card-bg: #faf7f2;
+    --shadow: 0 2px 12px rgba(26,26,46,0.08);
+    --shadow-lg: 0 8px 32px rgba(26,26,46,0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    color: var(--paper);
+    letter-spacing: 0.02em;
+  }
+
+  .logo span { color: var(--accent-light); font-style: italic; }
+
+  nav { display: flex; gap: 0.25rem; }
+
+  nav button {
+    background: none;
+    border: none;
+    color: #a09880;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  nav button:hover { color: var(--paper); background: rgba(255,255,255,0.08); }
+  nav button.active { color: var(--accent-light); background: rgba(196,98,45,0.15); }
+
+  /* LAYOUT */
+  .app { display: flex; flex: 1; height: calc(100vh - 58px); overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-section { padding: 1.2rem 1.2rem 0.8rem; }
+  .sidebar-section + .sidebar-section { border-top: 1px solid rgba(255,255,255,0.06); }
+
+  .sidebar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #60584a;
+    margin-bottom: 0.6rem;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: #a09880;
+    transition: all 0.15s;
+    margin-bottom: 0.1rem;
+  }
+
+  .sidebar-item:hover { background: rgba(255,255,255,0.06); color: var(--paper); }
+  .sidebar-item.active { background: rgba(196,98,45,0.2); color: var(--accent-light); }
+
+  .sidebar-item .dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  .sidebar-count {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: #50483a;
+  }
+
+  .add-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    background: rgba(196,98,45,0.15);
+    border: 1px dashed rgba(196,98,45,0.4);
+    color: var(--accent-light);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 0.4rem;
+  }
+
+  .add-btn:hover { background: rgba(196,98,45,0.25); }
+
+  /* MAIN AREA */
+  main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+  /* VIEWS */
+  .view { display: none; flex: 1; flex-direction: column; }
+  .view.active { display: flex; }
+
+  /* ---- NOTES VIEW ---- */
+  .notes-header {
+    padding: 1.5rem 2rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .view-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+
+  .view-subtitle {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+
+  .primary-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.55rem 1.2rem;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .primary-btn:hover { background: var(--accent-light); transform: translateY(-1px); box-shadow: var(--shadow); }
+
+  .notes-body { flex: 1; overflow-y: auto; padding: 1.5rem 2rem; }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .note-card {
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .note-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .note-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--accent-light); }
+
+  .note-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+  }
+
+  .note-card-preview {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 0.8rem;
+  }
+
+  .note-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    align-items: center;
+  }
+
+  .tag {
+    font-size: 0.7rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.02em;
+  }
+
+  .tag-topic { background: #e8f0ea; color: var(--green); }
+  .tag-person { background: #e8eef5; color: var(--blue); }
+
+  .note-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  /* QUICK CAPTURE */
+  .quick-capture {
+    background: var(--ink);
+    padding: 1rem 2rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+
+  .quick-input {
+    flex: 1;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    color: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .quick-input::placeholder { color: #60584a; }
+  .quick-input:focus { border-color: var(--accent-light); }
+
+  .quick-btn {
+    background: var(--accent);
+    border: none;
+    color: white;
+    padding: 0.7rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .quick-btn:hover { background: var(--accent-light); }
+
+  /* ---- PEOPLE VIEW ---- */
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+  }
+
+  .person-card {
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .person-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+  .person-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 0.8rem;
+  }
+
+  .person-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+  }
+
+  .person-org {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 0.7rem;
+  }
+
+  .person-stats {
+    display: flex;
+    gap: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .person-stat span { color: var(--ink); font-weight: 500; }
+
+  /* ---- MIND MAP VIEW ---- */
+  #mindmap-canvas {
+    flex: 1;
+    width: 100%;
+    cursor: grab;
+    background: var(--paper);
+  }
+
+  #mindmap-canvas:active { cursor: grabbing; }
+
+  .mindmap-controls {
+    position: absolute;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    z-index: 10;
+  }
+
+  .map-ctrl-btn {
+    width: 36px; height: 36px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .map-ctrl-btn:hover { background: var(--accent); }
+
+  /* ---- MODAL ---- */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,26,46,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card-bg);
+    border-radius: 12px;
+    width: 600px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-header {
+    padding: 1.4rem 1.6rem 1rem;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    transition: color 0.2s;
+  }
+
+  .modal-close:hover { color: var(--ink); }
+
+  .modal-body { padding: 1.4rem 1.6rem; }
+
+  .form-group { margin-bottom: 1.1rem; }
+
+  .form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 0.65rem 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    border-color: var(--accent);
+  }
+
+  .form-textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+  .tag-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.6rem;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    min-height: 44px;
+    cursor: text;
+  }
+
+  .tag-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tag-pill.selected-topic { background: #d4e8d8; color: var(--green); }
+  .tag-pill.selected-person { background: #d4e0eb; color: var(--blue); }
+  .tag-pill.unselected { background: var(--cream); color: var(--muted); }
+  .tag-pill.unselected:hover { background: var(--line); }
+
+  .modal-footer {
+    padding: 1rem 1.6rem;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.7rem;
+  }
+
+  .ghost-btn {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+
+  .ghost-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  .danger-btn {
+    background: none;
+    border: 1px solid #e05252;
+    color: #e05252;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    margin-right: auto;
+  }
+
+  .danger-btn:hover { background: #fdf0f0; }
+
+  /* NOTE DETAIL */
+  .note-detail-body { padding: 1.6rem; }
+
+  .note-detail-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .note-detail-content {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: #2a2a3e;
+    white-space: pre-wrap;
+    margin-bottom: 1.2rem;
+  }
+
+  .note-detail-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
+
+  .note-detail-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+    text-align: center;
+    flex: 1;
+  }
+
+  .empty-icon { font-size: 2.5rem; margin-bottom: 0.8rem; opacity: 0.4; }
+  .empty-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--ink); margin-bottom: 0.4rem; }
+  .empty-desc { font-size: 0.85rem; max-width: 300px; line-height: 1.5; }
+
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    padding: 0.8rem 2rem;
+    background: var(--cream);
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .search-input {
+    flex: 1;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 0.5rem 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink);
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  /* PERSON DETAIL */
+  .person-detail-notes { margin-top: 1.2rem; }
+  .person-note-item {
+    background: var(--cream);
+    border-radius: 7px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.6rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .person-note-item:hover { background: var(--line); }
+  .person-note-item-title { font-size: 0.88rem; font-weight: 500; margin-bottom: 0.2rem; }
+  .person-note-item-date { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--muted); }
+
+  /* COLOR PALETTE */
+  .color-row { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+  .color-dot {
+    width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.15s;
+  }
+  .color-dot.selected { border-color: var(--ink); transform: scale(1.2); }
+
+  /* MINDMAP relative container */
+  .mindmap-wrapper {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .filter-chip {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: white;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Mono', monospace;
+  }
+  .filter-chip.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+  .mindmap-legend {
+    position: absolute;
+    top: 1rem; left: 1rem;
+    background: rgba(245,240,232,0.92);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-size: 0.72rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    z-index: 10;
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Second <span>Brain</span></div>
+  <nav>
+    <button class="active" onclick="switchView('notes')">Notes</button>
+    <button onclick="switchView('people')">People</button>
+    <button onclick="switchView('topics')">Topics</button>
+    <button onclick="switchView('mindmap')">Mind Map</button>
+  </nav>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Quick Filters</div>
+      <div class="sidebar-item active" id="filter-all" onclick="setFilter('all')">
+        <span>📋</span> All Notes
+        <span class="sidebar-count" id="count-all">0</span>
+      </div>
+      <div class="sidebar-item" id="filter-recent" onclick="setFilter('recent')">
+        <span>⚡</span> Recent (7d)
+        <span class="sidebar-count" id="count-recent">0</span>
+      </div>
+      <div class="sidebar-item" id="filter-untagged" onclick="setFilter('untagged')">
+        <span>◯</span> Untagged
+        <span class="sidebar-count" id="count-untagged">0</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Topics</div>
+      <div id="sidebar-topics"></div>
+      <button class="add-btn" onclick="openAddTopic()">＋ Add Topic</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">People</div>
+      <div id="sidebar-people"></div>
+      <button class="add-btn" onclick="openAddPerson()">＋ Add Person</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- NOTES VIEW -->
+    <div class="view active" id="view-notes">
+      <div class="notes-header">
+        <div>
+          <div class="view-title">Notes</div>
+          <div class="view-subtitle" id="notes-subtitle">Your captured thoughts</div>
+        </div>
+        <button class="primary-btn" onclick="openNewNote()">✦ New Note</button>
+      </div>
+      <div class="search-bar">
+        <input class="search-input" id="notes-search" placeholder="Search notes…" oninput="renderNotes()">
+        <span style="font-size:0.75rem;color:var(--muted);font-family:'DM Mono',monospace">Filter:</span>
+        <div id="search-filters" style="display:flex;gap:0.4rem;flex-wrap:wrap;"></div>
+      </div>
+      <div class="notes-body">
+        <div class="notes-grid" id="notes-grid"></div>
+      </div>
+      <div class="quick-capture">
+        <input class="quick-input" id="quick-input" placeholder="Quick capture — type a thought and press Enter…" onkeydown="if(event.key==='Enter')quickCapture()">
+        <button class="quick-btn" onclick="quickCapture()">Capture</button>
+      </div>
+    </div>
+
+    <!-- PEOPLE VIEW -->
+    <div class="view" id="view-people">
+      <div class="notes-header">
+        <div>
+          <div class="view-title">People</div>
+          <div class="view-subtitle">Your professional network</div>
+        </div>
+        <button class="primary-btn" onclick="openAddPerson()">✦ Add Person</button>
+      </div>
+      <div class="search-bar">
+        <input class="search-input" id="people-search" placeholder="Search people…" oninput="renderPeople()">
+      </div>
+      <div class="people-grid" id="people-grid"></div>
+    </div>
+
+    <!-- TOPICS VIEW -->
+    <div class="view" id="view-topics">
+      <div class="notes-header">
+        <div>
+          <div class="view-title">Topics</div>
+          <div class="view-subtitle">Organise knowledge by domain</div>
+        </div>
+        <button class="primary-btn" onclick="openAddTopic()">✦ Add Topic</button>
+      </div>
+      <div style="padding:1.5rem 2rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;" id="topics-grid"></div>
+    </div>
+
+    <!-- MIND MAP VIEW -->
+    <div class="view" id="view-mindmap">
+      <div class="notes-header">
+        <div>
+          <div class="view-title">Mind Map</div>
+          <div class="view-subtitle">Visual overview of your knowledge landscape</div>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <select class="form-select" style="width:auto;padding:0.4rem 0.8rem;font-size:0.82rem;" id="map-root-select" onchange="drawMindMap()">
+            <option value="all">All Topics</option>
+          </select>
+        </div>
+      </div>
+      <div class="mindmap-wrapper">
+        <canvas id="mindmap-canvas"></canvas>
+        <div class="mindmap-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#4a7c59"></div> Topic</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#3d6b8e"></div> Person</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#c4622d"></div> Note</div>
+        </div>
+        <div class="mindmap-controls">
+          <button class="map-ctrl-btn" onclick="mapZoom(1.2)" title="Zoom in">＋</button>
+          <button class="map-ctrl-btn" onclick="mapZoom(0.83)" title="Zoom out">－</button>
+          <button class="map-ctrl-btn" onclick="resetMap()" title="Reset">⊙</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ====== MODALS ====== -->
+
+<!-- NOTE MODAL -->
+<div class="modal-overlay" id="note-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="note-modal-title">New Note</div>
+      <button class="modal-close" onclick="closeModal('note-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input class="form-input" id="note-title" placeholder="Give this note a title…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Content</label>
+        <textarea class="form-textarea" id="note-content" placeholder="Write your thoughts here…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Topics</label>
+        <div class="tag-picker" id="note-topic-picker"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">People</label>
+        <div class="tag-picker" id="note-person-picker"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="danger-btn" id="note-delete-btn" onclick="deleteCurrentNote()" style="display:none">Delete</button>
+      <button class="ghost-btn" onclick="closeModal('note-modal')">Cancel</button>
+      <button class="primary-btn" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- PERSON MODAL -->
+<div class="modal-overlay" id="person-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="person-modal-title">Add Person</div>
+      <button class="modal-close" onclick="closeModal('person-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" id="person-name" placeholder="e.g. Sarah Tan">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Organisation / Team</label>
+        <input class="form-input" id="person-org" placeholder="e.g. Risk Management, MAS">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <input class="form-input" id="person-role" placeholder="e.g. Head of Portfolio Risk">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes about this person</label>
+        <textarea class="form-textarea" id="person-notes" placeholder="What do you know about them? What are they working on?" style="min-height:80px;"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Avatar Colour</label>
+        <div class="color-row" id="person-color-row"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="danger-btn" id="person-delete-btn" onclick="deleteCurrentPerson()" style="display:none">Delete</button>
+      <button class="ghost-btn" onclick="closeModal('person-modal')">Cancel</button>
+      <button class="primary-btn" onclick="savePerson()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOPIC MODAL -->
+<div class="modal-overlay" id="topic-modal">
+  <div class="modal" style="width:420px;">
+    <div class="modal-header">
+      <div class="modal-title" id="topic-modal-title">Add Topic</div>
+      <button class="modal-close" onclick="closeModal('topic-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Topic Name</label>
+        <input class="form-input" id="topic-name" placeholder="e.g. Investment Strategy">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description (optional)</label>
+        <input class="form-input" id="topic-desc" placeholder="Brief description…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Colour</label>
+        <div class="color-row" id="topic-color-row"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="danger-btn" id="topic-delete-btn" onclick="deleteCurrentTopic()" style="display:none">Delete</button>
+      <button class="ghost-btn" onclick="closeModal('topic-modal')">Cancel</button>
+      <button class="primary-btn" onclick="saveTopic()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- PERSON DETAIL MODAL -->
+<div class="modal-overlay" id="person-detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="pd-name">—</div>
+      <button class="modal-close" onclick="closeModal('person-detail-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:1rem;align-items:flex-start;margin-bottom:1.2rem;">
+        <div class="person-avatar" id="pd-avatar" style="width:56px;height:56px;font-size:1.4rem;"></div>
+        <div>
+          <div id="pd-org" style="font-size:0.85rem;color:var(--muted);"></div>
+          <div id="pd-role" style="font-size:0.85rem;margin-top:0.2rem;"></div>
+          <div id="pd-bio" style="font-size:0.85rem;margin-top:0.6rem;line-height:1.5;color:#2a2a3e;"></div>
+        </div>
+      </div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.6rem;">Notes mentioning this person</div>
+      <div id="pd-notes"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="ghost-btn" onclick="editPersonFromDetail()">Edit</button>
+      <button class="primary-btn" onclick="closeModal('person-detail-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====== DATA ======
+const AVATAR_COLORS = ['#4a7c59','#3d6b8e','#c4622d','#6b4c8e','#b8860b','#c45078','#2e7d7d','#8e4c3d'];
+const TOPIC_COLORS = ['#4a7c59','#3d6b8e','#c4622d','#6b4c8e','#b8860b','#c45078','#2e7d7d','#8e4c3d'];
+
+let db = {
+  notes: [],
+  people: [],
+  topics: []
+};
+
+let editingNote = null;
+let editingPerson = null;
+let editingTopic = null;
+let selectedTopics = [];
+let selectedPeople = [];
+let currentFilter = 'all';
+let currentFilterTopic = null;
+let currentFilterPerson = null;
+let personDetailId = null;
+let selectedPersonColor = AVATAR_COLORS[0];
+let selectedTopicColor = TOPIC_COLORS[0];
+
+// Map state
+let mapScale = 1, mapOffX = 0, mapOffY = 0;
+let mapDragging = false, mapDragStart = null;
+let mapNodes = [], mapEdges = [];
+
+function save() { localStorage.setItem('second-brain-v2', JSON.stringify(db)); }
+function load() {
+  const raw = localStorage.getItem('second-brain-v2');
+  if (raw) { try { db = JSON.parse(raw); } catch(e) {} }
+  // Seed sample data if empty
+  if (!db.notes.length && !db.people.length && !db.topics.length) seedSample();
+}
+
+function seedSample() {
+  db.topics = [
+    { id: uid(), name: 'Investment Strategy', desc: 'Portfolio and allocation ideas', color: '#4a7c59' },
+    { id: uid(), name: 'Risk Management', desc: 'Regulatory and internal risk', color: '#3d6b8e' },
+    { id: uid(), name: 'Operations', desc: 'Internal ops and efficiency', color: '#c4622d' },
+  ];
+  db.people = [
+    { id: uid(), name: 'Sarah Tan', org: 'Risk Management', role: 'Head of Portfolio Risk', notes: 'Working on new stress test framework. Key contact for MAS queries.', color: '#3d6b8e' },
+    { id: uid(), name: 'James Lim', org: 'Investments', role: 'Senior Portfolio Manager', notes: 'Manages EM equities sleeve. Interested in factor tilts.', color: '#4a7c59' },
+  ];
+  const t1 = db.topics[0].id, t2 = db.topics[1].id;
+  const p1 = db.people[0].id, p2 = db.people[1].id;
+  db.notes = [
+    { id: uid(), title: 'Stress Test Framework — Q2 Update', content: 'Sarah mentioned the new stress test framework will be ready for review by end of quarter. Key scenarios include rate shock +300bps and EM contagion. Worth flagging to investment committee.', topics: [t2], people: [p1], created: Date.now() - 86400000 * 3 },
+    { id: uid(), title: 'Factor tilt discussion with James', content: 'James suggested we look at a value/quality tilt on the EM sleeve. Mentioned that momentum has underperformed in rising rate environments historically. Follow up: ask him for the backtested data.', topics: [t1], people: [p2], created: Date.now() - 86400000 * 7 },
+    { id: uid(), title: 'MAS consultation paper — key points', content: 'New consultation paper on liquidity risk for SWFs. Comment period closes in 6 weeks. Main ask: daily liquidity buffer for 10% of AUM in investment-grade instruments.', topics: [t2], people: [], created: Date.now() - 86400000 },
+  ];
+  save();
+}
+
+function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+// ====== VIEW SWITCHING ======
+function switchView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('nav button')[['notes','people','topics','mindmap'].indexOf(v)].classList.add('active');
+  if (v === 'mindmap') { setTimeout(drawMindMap, 100); }
+  if (v === 'notes') renderNotes();
+  if (v === 'people') renderPeople();
+  if (v === 'topics') renderTopics();
+}
+
+// ====== SIDEBAR ======
+function renderSidebar() {
+  const now = Date.now();
+  const recent = db.notes.filter(n => now - n.created < 7*86400000);
+  const untagged = db.notes.filter(n => !n.topics.length && !n.people.length);
+  document.getElementById('count-all').textContent = db.notes.length;
+  document.getElementById('count-recent').textContent = recent.length;
+  document.getElementById('count-untagged').textContent = untagged.length;
+
+  // Topics
+  const topicEl = document.getElementById('sidebar-topics');
+  topicEl.innerHTML = '';
+  db.topics.forEach(t => {
+    const count = db.notes.filter(n => n.topics.includes(t.id)).length;
+    const div = document.createElement('div');
+    div.className = 'sidebar-item' + (currentFilterTopic === t.id ? ' active' : '');
+    div.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.name}<span class="sidebar-count">${count}</span>`;
+    div.onclick = () => { setFilterTopic(t.id); };
+    topicEl.appendChild(div);
+  });
+
+  // People
+  const peopleEl = document.getElementById('sidebar-people');
+  peopleEl.innerHTML = '';
+  db.people.forEach(p => {
+    const count = db.notes.filter(n => n.people.includes(p.id)).length;
+    const div = document.createElement('div');
+    div.className = 'sidebar-item' + (currentFilterPerson === p.id ? ' active' : '');
+    div.innerHTML = `<span class="dot" style="background:${p.color}"></span>${p.name}<span class="sidebar-count">${count}</span>`;
+    div.onclick = () => { setFilterPerson(p.id); };
+    peopleEl.appendChild(div);
+  });
+}
+
+function setFilter(f) {
+  currentFilter = f; currentFilterTopic = null; currentFilterPerson = null;
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('filter-' + f).classList.add('active');
+  switchView('notes'); renderNotes(); renderSidebar();
+}
+
+function setFilterTopic(id) {
+  currentFilter = null; currentFilterTopic = id; currentFilterPerson = null;
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  switchView('notes'); renderNotes(); renderSidebar();
+}
+
+function setFilterPerson(id) {
+  currentFilter = null; currentFilterTopic = null; currentFilterPerson = id;
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  switchView('notes'); renderNotes(); renderSidebar();
+}
+
+// ====== NOTES ======
+function getFilteredNotes() {
+  const search = (document.getElementById('notes-search')?.value || '').toLowerCase();
+  const now = Date.now();
+  let notes = [...db.notes].sort((a,b) => b.created - a.created);
+  if (currentFilter === 'recent') notes = notes.filter(n => now - n.created < 7*86400000);
+  if (currentFilter === 'untagged') notes = notes.filter(n => !n.topics.length && !n.people.length);
+  if (currentFilterTopic) notes = notes.filter(n => n.topics.includes(currentFilterTopic));
+  if (currentFilterPerson) notes = notes.filter(n => n.people.includes(currentFilterPerson));
+  if (search) notes = notes.filter(n =>
+    n.title.toLowerCase().includes(search) ||
+    n.content.toLowerCase().includes(search)
+  );
+  return notes;
+}
+
+function renderNotes() {
+  const grid = document.getElementById('notes-grid');
+  const notes = getFilteredNotes();
+  const sub = document.getElementById('notes-subtitle');
+  sub.textContent = notes.length + ' note' + (notes.length !== 1 ? 's' : '');
+
+  if (!notes.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">✦</div>
+      <div class="empty-title">No notes yet</div>
+      <div class="empty-desc">Use the quick capture bar below, or click "New Note" to get started.</div>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = '';
+  notes.forEach(n => {
+    const topics = n.topics.map(id => db.topics.find(t => t.id === id)).filter(Boolean);
+    const people = n.people.map(id => db.people.find(p => p.id === id)).filter(Boolean);
+    const card = document.createElement('div');
+    card.className = 'note-card';
+    const topicColor = topics[0]?.color || '#c4622d';
+    card.style.setProperty('--card-accent', topicColor);
+    card.querySelector
+    card.innerHTML = `
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${topicColor};border-radius:10px 10px 0 0;"></div>
+      <div class="note-card-title">${n.title || 'Untitled'}</div>
+      <div class="note-card-preview">${n.content}</div>
+      <div class="note-card-meta">
+        ${topics.map(t => `<span class="tag tag-topic">${t.name}</span>`).join('')}
+        ${people.map(p => `<span class="tag tag-person">${p.name}</span>`).join('')}
+        <span class="note-date">${fmtDate(n.created)}</span>
+      </div>
+    `;
+    card.onclick = () => openNote(n.id);
+    grid.appendChild(card);
+  });
+}
+
+function fmtDate(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const diff = (now - d) / 86400000;
+  if (diff < 1) return 'Today';
+  if (diff < 2) return 'Yesterday';
+  if (diff < 7) return Math.floor(diff) + 'd ago';
+  return d.toLocaleDateString('en-SG', { day:'numeric', month:'short' });
+}
+
+function quickCapture() {
+  const inp = document.getElementById('quick-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  const note = { id: uid(), title: val, content: '', topics: [], people: [], created: Date.now() };
+  db.notes.unshift(note);
+  save(); renderNotes(); renderSidebar();
+  inp.value = '';
+  // Open it immediately for full edit
+  openNote(note.id);
+}
+
+// ====== NOTE MODAL ======
+function openNewNote() {
+  editingNote = null;
+  document.getElementById('note-modal-title').textContent = 'New Note';
+  document.getElementById('note-title').value = '';
+  document.getElementById('note-content').value = '';
+  document.getElementById('note-delete-btn').style.display = 'none';
+  selectedTopics = []; selectedPeople = [];
+  renderNotePickers();
+  openModal('note-modal');
+  setTimeout(() => document.getElementById('note-title').focus(), 100);
+}
+
+function openNote(id) {
+  const n = db.notes.find(x => x.id === id);
+  if (!n) return;
+  editingNote = id;
+  document.getElementById('note-modal-title').textContent = 'Edit Note';
+  document.getElementById('note-title').value = n.title;
+  document.getElementById('note-content').value = n.content;
+  document.getElementById('note-delete-btn').style.display = '';
+  selectedTopics = [...n.topics];
+  selectedPeople = [...n.people];
+  renderNotePickers();
+  openModal('note-modal');
+}
+
+function renderNotePickers() {
+  const tp = document.getElementById('note-topic-picker');
+  const pp = document.getElementById('note-person-picker');
+  tp.innerHTML = '';
+  pp.innerHTML = '';
+  if (!db.topics.length) tp.innerHTML = '<span style="font-size:0.78rem;color:var(--muted);padding:0.2rem;">No topics yet — add one in the sidebar</span>';
+  db.topics.forEach(t => {
+    const pill = document.createElement('div');
+    pill.className = 'tag-pill ' + (selectedTopics.includes(t.id) ? 'selected-topic' : 'unselected');
+    pill.textContent = t.name;
+    pill.onclick = () => {
+      if (selectedTopics.includes(t.id)) selectedTopics = selectedTopics.filter(x => x !== t.id);
+      else selectedTopics.push(t.id);
+      renderNotePickers();
+    };
+    tp.appendChild(pill);
+  });
+  if (!db.people.length) pp.innerHTML = '<span style="font-size:0.78rem;color:var(--muted);padding:0.2rem;">No people yet — add one in the sidebar</span>';
+  db.people.forEach(p => {
+    const pill = document.createElement('div');
+    pill.className = 'tag-pill ' + (selectedPeople.includes(p.id) ? 'selected-person' : 'unselected');
+    pill.textContent = p.name;
+    pill.onclick = () => {
+      if (selectedPeople.includes(p.id)) selectedPeople = selectedPeople.filter(x => x !== p.id);
+      else selectedPeople.push(p.id);
+      renderNotePickers();
+    };
+    pp.appendChild(pill);
+  });
+}
+
+function saveNote() {
+  const title = document.getElementById('note-title').value.trim();
+  const content = document.getElementById('note-content').value.trim();
+  if (!title && !content) { closeModal('note-modal'); return; }
+  if (editingNote) {
+    const n = db.notes.find(x => x.id === editingNote);
+    if (n) { n.title = title || 'Untitled'; n.content = content; n.topics = selectedTopics; n.people = selectedPeople; }
+  } else {
+    db.notes.unshift({ id: uid(), title: title || 'Untitled', content, topics: selectedTopics, people: selectedPeople, created: Date.now() });
+  }
+  save(); renderNotes(); renderSidebar(); closeModal('note-modal');
+}
+
+function deleteCurrentNote() {
+  if (!editingNote) return;
+  db.notes = db.notes.filter(n => n.id !== editingNote);
+  save(); renderNotes(); renderSidebar(); closeModal('note-modal');
+}
+
+// ====== PEOPLE ======
+function renderPeople() {
+  const grid = document.getElementById('people-grid');
+  const search = (document.getElementById('people-search')?.value || '').toLowerCase();
+  let people = db.people.filter(p =>
+    !search || p.name.toLowerCase().includes(search) || (p.org||'').toLowerCase().includes(search)
+  );
+
+  if (!people.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">◯</div>
+      <div class="empty-title">No people yet</div>
+      <div class="empty-desc">Add people to tag them in notes and build your network.</div>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = '';
+  people.forEach(p => {
+    const noteCount = db.notes.filter(n => n.people.includes(p.id)).length;
+    const topicIds = [...new Set(db.notes.filter(n => n.people.includes(p.id)).flatMap(n => n.topics))];
+    const card = document.createElement('div');
+    card.className = 'person-card';
+    card.innerHTML = `
+      <div class="person-avatar" style="background:${p.color}">${initials(p.name)}</div>
+      <div class="person-name">${p.name}</div>
+      <div class="person-org">${[p.role, p.org].filter(Boolean).join(' · ')}</div>
+      <div class="person-stats">
+        <div><span>${noteCount}</span> notes</div>
+        <div><span>${topicIds.length}</span> topics</div>
+      </div>
+    `;
+    card.onclick = () => openPersonDetail(p.id);
+    grid.appendChild(card);
+  });
+}
+
+function initials(name) {
+  return name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+}
+
+function openPersonDetail(id) {
+  const p = db.people.find(x => x.id === id);
+  if (!p) return;
+  personDetailId = id;
+  document.getElementById('pd-name').textContent = p.name;
+  document.getElementById('pd-avatar').textContent = initials(p.name);
+  document.getElementById('pd-avatar').style.background = p.color;
+  document.getElementById('pd-org').textContent = p.org || '';
+  document.getElementById('pd-role').textContent = p.role || '';
+  document.getElementById('pd-bio').textContent = p.notes || '';
+  const notes = db.notes.filter(n => n.people.includes(id)).sort((a,b) => b.created - a.created);
+  const container = document.getElementById('pd-notes');
+  if (!notes.length) {
+    container.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">No notes yet — tag this person in a note.</div>';
+  } else {
+    container.innerHTML = '';
+    notes.forEach(n => {
+      const div = document.createElement('div');
+      div.className = 'person-note-item';
+      div.innerHTML = `<div class="person-note-item-title">${n.title}</div><div class="person-note-item-date">${fmtDate(n.created)}</div>`;
+      div.onclick = () => { closeModal('person-detail-modal'); openNote(n.id); };
+      container.appendChild(div);
+    });
+  }
+  openModal('person-detail-modal');
+}
+
+function editPersonFromDetail() {
+  closeModal('person-detail-modal');
+  openEditPerson(personDetailId);
+}
+
+// ====== PERSON MODAL ======
+const COLORS_ROW = AVATAR_COLORS;
+function openAddPerson() {
+  editingPerson = null;
+  document.getElementById('person-modal-title').textContent = 'Add Person';
+  document.getElementById('person-name').value = '';
+  document.getElementById('person-org').value = '';
+  document.getElementById('person-role').value = '';
+  document.getElementById('person-notes').value = '';
+  document.getElementById('person-delete-btn').style.display = 'none';
+  selectedPersonColor = COLORS_ROW[0];
+  renderColorRow('person-color-row', COLORS_ROW, selectedPersonColor, c => { selectedPersonColor = c; renderColorRow('person-color-row', COLORS_ROW, c, null); });
+  openModal('person-modal');
+}
+
+function openEditPerson(id) {
+  const p = db.people.find(x => x.id === id);
+  if (!p) return;
+  editingPerson = id;
+  document.getElementById('person-modal-title').textContent = 'Edit Person';
+  document.getElementById('person-name').value = p.name;
+  document.getElementById('person-org').value = p.org || '';
+  document.getElementById('person-role').value = p.role || '';
+  document.getElementById('person-notes').value = p.notes || '';
+  document.getElementById('person-delete-btn').style.display = '';
+  selectedPersonColor = p.color;
+  renderColorRow('person-color-row', COLORS_ROW, selectedPersonColor, c => { selectedPersonColor = c; renderColorRow('person-color-row', COLORS_ROW, c, null); });
+  openModal('person-modal');
+}
+
+function savePerson() {
+  const name = document.getElementById('person-name').value.trim();
+  if (!name) return;
+  const data = {
+    name, org: document.getElementById('person-org').value.trim(),
+    role: document.getElementById('person-role').value.trim(),
+    notes: document.getElementById('person-notes').value.trim(),
+    color: selectedPersonColor
+  };
+  if (editingPerson) {
+    const p = db.people.find(x => x.id === editingPerson);
+    if (p) Object.assign(p, data);
+  } else {
+    db.people.push({ id: uid(), ...data });
+  }
+  save(); renderPeople(); renderSidebar(); renderTopics(); closeModal('person-modal');
+}
+
+function deleteCurrentPerson() {
+  if (!editingPerson) return;
+  db.people = db.people.filter(p => p.id !== editingPerson);
+  db.notes.forEach(n => { n.people = n.people.filter(id => id !== editingPerson); });
+  save(); renderPeople(); renderSidebar(); closeModal('person-modal');
+}
+
+// ====== TOPICS ======
+function renderTopics() {
+  const grid = document.getElementById('topics-grid');
+  if (!db.topics.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">◎</div>
+      <div class="empty-title">No topics yet</div>
+      <div class="empty-desc">Create topics to organise your notes and build your mental map.</div>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = '';
+  db.topics.forEach(t => {
+    const noteCount = db.notes.filter(n => n.topics.includes(t.id)).length;
+    const peopleIds = [...new Set(db.notes.filter(n => n.topics.includes(t.id)).flatMap(n => n.people))];
+    const card = document.createElement('div');
+    card.className = 'note-card';
+    card.style.cursor = 'pointer';
+    card.innerHTML = `
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${t.color};border-radius:10px 10px 0 0;"></div>
+      <div style="display:flex;align-items:center;gap:0.7rem;margin-bottom:0.6rem;">
+        <div style="width:32px;height:32px;border-radius:8px;background:${t.color}20;display:flex;align-items:center;justify-content:center;">
+          <div style="width:12px;height:12px;border-radius:50%;background:${t.color};"></div>
+        </div>
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:600;">${t.name}</div>
+          ${t.desc ? `<div style="font-size:0.75rem;color:var(--muted);">${t.desc}</div>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:1.2rem;font-size:0.78rem;color:var(--muted);">
+        <div><strong style="color:var(--ink)">${noteCount}</strong> notes</div>
+        <div><strong style="color:var(--ink)">${peopleIds.length}</strong> people</div>
+      </div>
+    `;
+    card.onclick = () => openEditTopic(t.id);
+    grid.appendChild(card);
+  });
+}
+
+function openAddTopic() {
+  editingTopic = null;
+  document.getElementById('topic-modal-title').textContent = 'Add Topic';
+  document.getElementById('topic-name').value = '';
+  document.getElementById('topic-desc').value = '';
+  document.getElementById('topic-delete-btn').style.display = 'none';
+  selectedTopicColor = TOPIC_COLORS[0];
+  renderColorRow('topic-color-row', TOPIC_COLORS, selectedTopicColor, c => { selectedTopicColor = c; renderColorRow('topic-color-row', TOPIC_COLORS, c, null); });
+  openModal('topic-modal');
+}
+
+function openEditTopic(id) {
+  const t = db.topics.find(x => x.id === id);
+  if (!t) return;
+  editingTopic = id;
+  document.getElementById('topic-modal-title').textContent = 'Edit Topic';
+  document.getElementById('topic-name').value = t.name;
+  document.getElementById('topic-desc').value = t.desc || '';
+  document.getElementById('topic-delete-btn').style.display = '';
+  selectedTopicColor = t.color;
+  renderColorRow('topic-color-row', TOPIC_COLORS, selectedTopicColor, c => { selectedTopicColor = c; renderColorRow('topic-color-row', TOPIC_COLORS, c, null); });
+  openModal('topic-modal');
+}
+
+function saveTopic() {
+  const name = document.getElementById('topic-name').value.trim();
+  if (!name) return;
+  const data = { name, desc: document.getElementById('topic-desc').value.trim(), color: selectedTopicColor };
+  if (editingTopic) {
+    const t = db.topics.find(x => x.id === editingTopic);
+    if (t) Object.assign(t, data);
+  } else {
+    db.topics.push({ id: uid(), ...data });
+  }
+  save(); renderTopics(); renderSidebar(); closeModal('topic-modal');
+  // Update mind map root select
+  populateMapSelect();
+}
+
+function deleteCurrentTopic() {
+  if (!editingTopic) return;
+  db.topics = db.topics.filter(t => t.id !== editingTopic);
+  db.notes.forEach(n => { n.topics = n.topics.filter(id => id !== editingTopic); });
+  save(); renderTopics(); renderSidebar(); closeModal('topic-modal');
+  populateMapSelect();
+}
+
+// ====== COLOR ROW ======
+function renderColorRow(containerId, colors, selected, onSelect) {
+  const row = document.getElementById(containerId);
+  row.innerHTML = '';
+  colors.forEach(c => {
+    const dot = document.createElement('div');
+    dot.className = 'color-dot' + (c === selected ? ' selected' : '');
+    dot.style.background = c;
+    dot.onclick = () => {
+      if (onSelect) onSelect(c);
+      else {
+        // default: just update selected state
+        row.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+        dot.classList.add('selected');
+      }
+    };
+    row.appendChild(dot);
+  });
+}
+
+// ====== MODAL HELPERS ======
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));
+});
+
+// ====== MIND MAP ======
+function populateMapSelect() {
+  const sel = document.getElementById('map-root-select');
+  sel.innerHTML = '<option value="all">All Topics</option>';
+  db.topics.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t.id; opt.textContent = t.name;
+    sel.appendChild(opt);
+  });
+}
+
+function drawMindMap() {
+  const canvas = document.getElementById('mindmap-canvas');
+  const wrapper = canvas.parentElement;
+  canvas.width = wrapper.clientWidth;
+  canvas.height = wrapper.clientHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const rootSel = document.getElementById('map-root-select')?.value || 'all';
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+
+  // Build tree structure
+  mapNodes = []; mapEdges = [];
+
+  let topics = rootSel === 'all' ? db.topics : db.topics.filter(t => t.id === rootSel);
+
+  // Root node
+  const root = { id: 'root', label: rootSel === 'all' ? 'Second Brain' : (topics[0]?.name || ''), x: cx, y: cy, r: 36, color: '#1a1a2e', type: 'root' };
+  mapNodes.push(root);
+
+  if (!topics.length) {
+    // Draw empty state
+    ctx.save();
+    ctx.translate(mapOffX, mapOffY);
+    ctx.scale(mapScale, mapScale);
+    drawNode(ctx, root);
+    ctx.restore();
+    return;
+  }
+
+  const topicAngleStep = (2 * Math.PI) / topics.length;
+  const topicRadius = Math.min(180, Math.min(canvas.width, canvas.height) * 0.28);
+
+  topics.forEach((t, ti) => {
+    const angle = ti * topicAngleStep - Math.PI / 2;
+    const tx = cx + Math.cos(angle) * topicRadius;
+    const ty = cy + Math.sin(angle) * topicRadius;
+    const tNode = { id: t.id, label: t.name, x: tx, y: ty, r: 26, color: t.color, type: 'topic' };
+    mapNodes.push(tNode);
+    mapEdges.push({ from: root, to: tNode, color: t.color + '60' });
+
+    // Notes for this topic
+    const notes = db.notes.filter(n => n.topics.includes(t.id));
+    const people = [...new Set(db.notes.filter(n => n.topics.includes(t.id)).flatMap(n => n.people))]
+      .map(id => db.people.find(p => p.id === id)).filter(Boolean);
+
+    const children = [];
+    notes.slice(0, 4).forEach(n => children.push({ label: n.title.length > 18 ? n.title.slice(0,16)+'…' : n.title, color: '#c4622d', type: 'note', r: 16 }));
+    people.slice(0, 3).forEach(p => children.push({ label: p.name.split(' ')[0], color: p.color, type: 'person', r: 18 }));
+
+    const childAngleSpread = Math.PI * 0.7;
+    const childAngleStart = angle - childAngleSpread / 2;
+    const childRadius = 100;
+
+    children.forEach((ch, ci) => {
+      const cAngle = children.length === 1 ? angle : childAngleStart + (ci / (children.length - 1)) * childAngleSpread;
+      const cx2 = tx + Math.cos(cAngle) * childRadius;
+      const cy2 = ty + Math.sin(cAngle) * childRadius;
+      const cNode = { id: uid(), label: ch.label, x: cx2, y: cy2, r: ch.r, color: ch.color, type: ch.type };
+      mapNodes.push(cNode);
+      mapEdges.push({ from: tNode, to: cNode, color: ch.color + '50' });
+    });
+  });
+
+  // Draw
+  ctx.save();
+  ctx.translate(cx + mapOffX, cy + mapOffY);
+  ctx.scale(mapScale, mapScale);
+  ctx.translate(-cx, -cy);
+
+  // Edges
+  mapEdges.forEach(e => {
+    ctx.beginPath();
+    ctx.moveTo(e.from.x, e.from.y);
+
+    // Curved bezier
+    const mx = (e.from.x + e.to.x) / 2;
+    const my = (e.from.y + e.to.y) / 2;
+    ctx.quadraticCurveTo(mx, my, e.to.x, e.to.y);
+    ctx.strokeStyle = e.color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
+
+  // Nodes
+  mapNodes.forEach(n => drawNode(ctx, n));
+
+  ctx.restore();
+}
+
+function drawNode(ctx, n) {
+  // Shadow
+  ctx.shadowColor = n.color + '40';
+  ctx.shadowBlur = 10;
+
+  ctx.beginPath();
+  ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+  ctx.fillStyle = n.type === 'root' ? '#1a1a2e' : (n.color + 'dd');
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  if (n.type !== 'root') {
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // Label
+  ctx.fillStyle = 'white';
+  ctx.font = n.type === 'root'
+    ? 'bold 11px DM Sans, sans-serif'
+    : n.type === 'topic'
+    ? '600 10px DM Sans, sans-serif'
+    : '9px DM Sans, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Wrap label
+  const words = n.label.split(' ');
+  if (words.length === 1 || n.r < 20) {
+    ctx.fillText(n.label, n.x, n.y);
+  } else {
+    const line1 = words.slice(0, Math.ceil(words.length/2)).join(' ');
+    const line2 = words.slice(Math.ceil(words.length/2)).join(' ');
+    ctx.fillText(line1, n.x, n.y - 5);
+    ctx.fillText(line2, n.x, n.y + 6);
+  }
+}
+
+function mapZoom(factor) { mapScale = Math.max(0.3, Math.min(3, mapScale * factor)); drawMindMap(); }
+function resetMap() { mapScale = 1; mapOffX = 0; mapOffY = 0; drawMindMap(); }
+
+// Map drag
+const mc = () => document.getElementById('mindmap-canvas');
+mc().addEventListener('mousedown', e => { mapDragging = true; mapDragStart = { x: e.clientX - mapOffX, y: e.clientY - mapOffY }; });
+document.addEventListener('mousemove', e => {
+  if (!mapDragging) return;
+  mapOffX = e.clientX - mapDragStart.x;
+  mapOffY = e.clientY - mapDragStart.y;
+  drawMindMap();
+});
+document.addEventListener('mouseup', () => { mapDragging = false; });
+mc().addEventListener('wheel', e => {
+  e.preventDefault();
+  mapZoom(e.deltaY < 0 ? 1.1 : 0.9);
+}, { passive: false });
+
+window.addEventListener('resize', () => { if (document.getElementById('view-mindmap').classList.contains('active')) drawMindMap(); });
+
+// ====== INIT ======
+load();
+renderNotes();
+renderPeople();
+renderTopics();
+renderSidebar();
+populateMapSelect();
+</script>
+</body>
+</html>
